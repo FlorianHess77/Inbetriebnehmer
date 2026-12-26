@@ -83,7 +83,7 @@ function paint(){
  $('sens').setAttribute('transform',F('B1','align')?'rotate(16 690 176)':'');$('beam').setAttribute('opacity',S.b1on||S.beam||F('B1','align')?1:.15);
  lamp($('l1'),S.p1,'#19d46a','#5f7a69');lamp($('l2'),S.p2,'#ff2a2a','#7d5c5c');$('cnt').textContent='Kisten gefördert: '+S.count;
  $('b-s2').classList.toggle('on',!!S.s2);$('b-s2').textContent=S.s2?'Not-Halt entriegeln':'Not-Halt';
- $('stat').textContent=!S.q0?(loto>1?'Hauptschalter aus und gesichert':'Hauptschalter aus'):S.run?'Band läuft':S.hum?'Motor brummt und dreht nicht':!S.q1?'Motorschutz Q1 hat ausgelöst ('+(S.trip||'')+')':S.s2?'Not-Halt gedrückt':S.beam||S.lift?'Kiste am Bandende, Band wartet':'Band steht';
+ $('stat').textContent=!S.q0?(loto>1?'Hauptschalter aus und gesichert':'Hauptschalter aus'):S.run?'Band läuft':S.hum?'Motor brummt und dreht nicht':!S.q1?'Motorschutz Q1 hat ausgelöst ('+(S.trip||'')+')':S.s2?'Not-Halt gedrückt':S.fest?.s0?'Stopp wird festgehalten':S.beam||S.lift?'Kiste am Bandende, Band wartet':'Band steht';
  if(area!=='jobs')return;
  if(tab==='cab'){const g=(i,h)=>{const e=$('d-'+i);if(e&&e._h!==h){e._h=h;e.innerHTML=h}},c=k=>[DEV[k].x+DEV[k].w/2,DEV[k].y+DEV[k].h/2];let [x,y]=c('Q0');
   g('Q0',`<g transform="rotate(${S.q0?0:90} ${x+14} ${y})"><circle cx="${x+14}" cy="${y}" r="20" fill="#c81414"/><rect x="${x+9}" y="${y-24}" width="10" height="48" rx="3" fill="#7a0c0c"/></g>${loto>1?`<path d="M${x+32} ${y+2}v-8a8 8 0 0 1 16 0v8" fill="none" stroke="#59636b" stroke-width="4"/><rect x="${x+28}" y="${y+2}" width="24" height="18" rx="3" fill="#0e4c8a"/>`:''}`);
@@ -92,6 +92,7 @@ function paint(){
   $('d-T1').setAttribute('fill',S.psu?'#19d46a':'#5f6b72');$('d-F2').setAttribute('d',`M${c('F2')[0]} ${c('F2')[1]-4}v${S.f2?24:7}`);$('d-B1').setAttribute('fill',S.b1on?'#ffd21f':'#5a2a0a');
   const P=S.plc,a=(n,v,dy)=>`<circle cx="${CP['A1:'+n][0]}" cy="${CP['A1:'+n][1]+dy}" r="5" fill="${v?'#19d46a':'#55646f'}"/>`;
   g('A1',P.I.map((v,i)=>a('I0.'+i,v,34)).join('')+P.Q.map((v,i)=>a('Q0.'+i,v,-34)).join('')+a('L+',P.on,34));
+  for(const [k,v,a] of [['S0',S.s0,19],['S1',S.s1,19],['S2',S.s2,23]]){$('d-'+k).setAttribute('r',v?a-5:a);$('d-'+k).setAttribute('stroke',v?'#ffd21f':'none');$('d-'+k).setAttribute('stroke-width',4)}
   lamp($('d-P1'),S.p1,'#19d46a','#9fc7ad');lamp($('d-P2'),S.p2,'#ff2a2a','#cf9a9a')}
  if(tab==='plc'){const h=plcView();if($('view')._h!==h)$('view').innerHTML=$('view')._h=h}
  else document.querySelectorAll('.wg').forEach(e=>e.classList.toggle('flow',!!flow&&iW(WIRES[e.dataset.w])>2e-3))}
@@ -165,11 +166,14 @@ function info(){const e=$('info');if(sel==null){e.innerHTML='<h2>Nichts ausgewä
  const k=sel.split(':')[0],d=DEV[k];let h=`<h2>-${k} ${d.n}</h2><p>${d.d}</p>`;
  const st={Q0:['q0','Ausschalten','Einschalten'],Q1:['q1','Ausschalten','Wieder einschalten'],F1:['f1','Ausschalten','Einschalten']}[k];
  if(st)h+=`<button data-op="${st[0]}">${S[st[0]]?st[1]:st[2]}</button>`;
+ const tk={S0:'s0',S1:'s1'}[k];
+ if(tk)h+=`<button class="pri press" id="press">Betätigen</button><button data-fest="${tk}" class="${S.fest?.[tk]?'on':''}">${S.fest?.[tk]?'Loslassen':'Gedrückt halten'}</button>`;
+ if(k==='S2')h+=`<button class="pri" data-op="s2">${S.s2?'Entriegeln':'Betätigen'}</button>`;
  if(k==='B1')h+='<button data-fix="B1#align">Halterung ausrichten</button>';
  if(d.fix)h+=`<button data-fix="${k}">${k==='F2'?'Sicherung wechseln':'Ersetzen'}</button>`;
  if(sel.includes(':'))h+=`<p style="margin:8px 0 0">Adern an Klemme ${sel}:</p>`+WIRES.filter(w=>w.a===sel||w.b===sel).map(wbtn).join('');
- e.innerHTML=h}
-let hotKey='';const renderHot=()=>{const k=[S.q0,S.q1,S.f1].join();if(k!==hotKey){hotKey=k;info();lotoUI()}};
+ e.innerHTML=h;if(tk)taster($('press'),tk)}
+let hotKey='';const renderHot=()=>{const k=[S.q0,S.q1,S.f1,S.s2,S.fest?.s0,S.fest?.s1].join();if(k!==hotKey){hotKey=k;info();lotoUI()}};
 
 // ---------- Freischalten ----------
 const RULES=['Freischalten','Gegen Wiedereinschalten sichern','Spannungsfreiheit feststellen','Erden und kurzschließen','Benachbarte Teile abdecken'];
@@ -224,6 +228,7 @@ document.addEventListener('click',e=>{let hit=e.target;if(hit.closest('#svg')&&e
  else if(x=q('[data-m]')){mode=x.dataset.m;liveWarn=0;meterUI();readMeter()}
  else if(x=q('[data-l]'))doLoto(x.dataset.l)
  else if(x=q('[data-op]')){const k=x.dataset.op;if(k==='q0'&&loto){$('msg').textContent=loto>1?'Q0 ist mit deinem Schloss gesichert. Hebe zuerst die Sicherung auf.':'';if(loto===1)doLoto('x');return}S[k]^=1;S.heat=0;step(.05)}
+ else if(x=q('[data-fest]')){const k=x.dataset.fest;S.fest={...S.fest,[k]:S.fest?.[k]?0:1};S[k]=S.fest[k];step(.05)}
  else if(x=q('[data-fix]')){fix(x.dataset.fix);step(.05)}
  else if(x=q('[data-law]')){law(x.dataset.law);go('lab')}
  else if(x=q('[data-lab]'))law(x.dataset.lab)});
@@ -233,8 +238,12 @@ $('pr').onclick=()=>{lead=0;meterUI()};$('pb').onclick=()=>{lead=1;meterUI()};
 $('job').onchange=e=>{if(e.target.value==='tour')cs=0;load(e.target.value)};$('done').onclick=finish;
 $('hint').onclick=()=>{if(used<job.h.length){const p=document.createElement('p');p.textContent=job.h[used++];$('hints').append(p);pen(10,'Tipp');if(used>=job.h.length)$('hint').disabled=true}};
 $('b-s2').onclick=()=>{S.s2^=1};
-for(const k of ['s0','s1']){const b=$('b-'+k);let t=0;const dn=()=>{S[k]=1;t=performance.now()},up=()=>{const d=Math.max(0,500-(performance.now()-t));setTimeout(()=>S[k]=0,d)};
- b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);dn()};b.onpointerup=b.onpointercancel=up;b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)dn()};b.onkeyup=e=>{if(e.key===' '||e.key==='Enter')up()};b.onblur=()=>{if(S[k])up()}}
+// Taster: drückt, solange der Finger drauf ist (mindestens 0,5 s). S.fest hält ihn fest, damit beide Hände zum Messen frei sind.
+function taster(b,k){let t=0,id=null;const dn=()=>{S[k]=1;t=performance.now()},up=()=>{const o=S;setTimeout(()=>o[k]=o.fest?.[k]?1:0,Math.max(0,500-(performance.now()-t)))};
+ const end=e=>{if(e.pointerId!==id)return;id=null;for(const n of ['pointerup','pointercancel'])document.removeEventListener(n,end,true);up()};
+ b.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;for(const n of ['pointerup','pointercancel'])document.addEventListener(n,end,true);dn()};
+ b.oncontextmenu=e=>e.preventDefault();b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)dn()};b.onkeyup=e=>{if(e.key===' '||e.key==='Enter')up()};b.onblur=()=>{if(id===null&&S[k])up()}}
+taster($('b-s0'),'s0');taster($('b-s1'),'s1');
 
 // ---------- Labor ----------
 const ART='<svg viewBox="0 0 420 220" fill="none" stroke="currentColor" stroke-width="2.5" role="img">',tx=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="16" fill="currentColor" stroke="none">${ns(String(t))}</text>`,dots=(d,i)=>`<path d="${d}" stroke="var(--or)" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 14" style="animation:f ${Math.max(.15,Math.min(4,.25/Math.max(i,.001)))}s linear infinite"/>`;
