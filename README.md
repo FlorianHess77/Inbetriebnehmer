@@ -40,4 +40,6 @@ Jeder Push auf `main` stellt das Spiel über GitHub Actions auf GitHub Pages ber
 
 Das Spiel ist zum Üben gedacht und ersetzt keine Ausbildung an echten Anlagen.
 
+Vor jedem Hochladen: `node tests/version.js` schreibt die Prüfsummen in `index.html` und `sw.js`. So laden Handys eine neue Version nur vollständig, nie gemischt mit der alten.
+
 Physik prüfen: `node tests/physik.js` rechnet Knotensummen, Leistungsbilanz, Handrechnungen, die Messwerte der Aufträge und alle Gesetze auf einem zweiten Weg nach.

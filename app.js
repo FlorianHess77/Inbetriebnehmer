@@ -318,3 +318,4 @@ function start(d){d=d||{};save();muteUI();if(d.pt)PT=PROGS.find(p=>p.id===d.pt)|
  go(d.m||'jobs');requestAnimationFrame(frame)}
 hot?.snapshot?.(()=>({job:job.id,law:L.id,m:area,pt:PT.id,cs,S:area==='jobs'?S:jobS,g:{score,used,loto,repaired,closed,logPen,probes,mode,tab,notes}}));
 hot?.ready?hot.ready(start):start(hot?.data);
+window.spielBereit=1;

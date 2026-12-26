@@ -12,5 +12,16 @@
     const a = ask; ask = null; b.hidden = true;
     try { await a.prompt(); await a.userChoice; } catch {}
   };
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // Neue Version nur beim Start übernehmen, nicht mitten im Auftrag
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    const sw = navigator.serviceWorker, had = !!sw.controller; let busy = false, again = false;
+    addEventListener('pointerdown', () => { busy = true; }, { once: true, capture: true });
+    addEventListener('keydown', () => { busy = true; }, { once: true, capture: true });
+    sw.addEventListener('controllerchange', () => { if (had && !again) { again = true; location.reload(); } });
+    const take = w => { if (w && had && !busy) w.postMessage('jetzt'); };
+    sw.register('sw.js', { updateViaCache: 'none' }).then(r => {
+      take(r.waiting);
+      r.addEventListener('updatefound', () => { const w = r.installing; w.addEventListener('statechange', () => { if (w.state === 'installed') take(w); }); });
+    }).catch(() => {});
+  }
 }
