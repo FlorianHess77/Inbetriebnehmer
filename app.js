@@ -16,36 +16,15 @@ const COL={p:'#15181b',e:'#2f9e44',n:'#5cb8e6',d:'#173f9c',m:'#6f86c9'};
 const ductOf=n=>{const r=DEV[n.split(':')[0]].r;return CP[n][2]==='t'?r-1:r};
 function route(w){const [x,y]=CP[w.a],[u,v]=CP[w.b],p=ductOf(w.a),q=ductOf(w.b),ly=d=>DUCT[d][0]+6+(DUCT[d][1]-12)*LANE[d+'/'+w.i],jx=((w.i*7)%9-4)*1.3;
  const a=x+jx,b=u-jx;
- if(p===q)return`M${x} ${y}L${a} ${y}V${ly(p)}H${b}V${v}H${u}`;
- const L=(x+u)/2<500,sx=(L?12:952)+36*LANE[(L?'L':'R')+'/'+w.i];return`M${x} ${y}L${a} ${y}V${ly(p)}H${sx}V${ly(q)}H${b}V${v}H${u}`}
-const wg=(w,d)=>`<g class="wg" data-w="${w.i}"><path class="w" d="${d}" fill="none" stroke="${COL[w.c]}" stroke-width="2.2" stroke-linejoin="round"/>${w.c==='e'?`<path d="${d}" fill="none" stroke="#ffe14a" stroke-width="1" stroke-dasharray="6 6"/>`:''}<path class="wh" d="${d}"/></g>`;
-const term=(n,x,y,l,r=8)=>`<g class="t" data-t="${n}" tabindex="0" role="button" aria-label="Klemme ${n}"><circle class="ring" cx="${x}" cy="${y}" r="15" fill="transparent" stroke="none"/><circle cx="${x}" cy="${y}" r="${r}" fill="#dfe3e4" stroke="#3c4650" stroke-width="1.5"/><path d="M${x-4} ${y-4}L${x+4} ${y+4}" stroke="#3c4650" stroke-width="2"/>${l||''}</g>`;
-function face(k){const d=DEV[k],q=ty(k),cx=d.x+d.w/2,cy=d.y+d.h/2,T=(x,y,s,z=13,c='#141a20')=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${z}" fill="${c}">${s}</text>`;
- const box=(f,s='#59636b')=>`<rect class="bd" x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}" rx="4" fill="${f}" stroke="${s}" stroke-width="1.4"/><rect x="${d.x+2}" y="${d.y+d.h-7}" width="${d.w-4}" height="5" fill="#0002"/>`;
- const lbl=k==='T1'?T(cx,cy-13,'-T1',15):k==='Q1'?T(d.x+24,cy+5,'-Q1',14):`<text transform="rotate(-90 ${d.x+13} ${cy+8})" x="${d.x+13}" y="${cy+8}" text-anchor="middle" font-size="14" fill="#141a20">-${k}</text>`;
- if(k==='X0'||k==='X1')return box('#d8c9a0')+T(cx,cy-6,'-'+k,15);
- if(k==='Q0')return box('#ffd21f')+`<g id="d-Q0"></g>`+T(d.x+18,cy+5,'-Q0',14);
- if(k==='Q1'||k==='F1')return box('#f4f5f4')+lbl+`<g id="d-${k}"></g>`;
- if(q==='K1')return box('#3a444c')+T(d.x+26,cy+8,'-'+k,15,'#fff')+`<g id="d-${k}"></g>`;
- if(q==='ES')return box('#e6e9e8')+`<rect x="${cx-15}" y="${cy-10}" width="30" height="44" rx="4" fill="#ffd21f" stroke="#8a6d00"/><path id="d-${k}" d="M${cx} ${cy-10}l16 -16" stroke="#23303b" stroke-width="5" stroke-linecap="round"/>`+T(cx,cy+56,'-'+k,14)+T(cx,cy+72,d.s,13);
- if(q==='Y')return box('#e6e9e8')+`<circle cx="${cx}" cy="${cy+8}" r="26" fill="#5d6a73"/><circle cx="${cx}" cy="${cy+8}" r="9" fill="#cfd6d8"/><g id="d-${k}"></g>`+T(cx,cy+56,'-'+k,14)+T(cx,cy+72,'Bremse',13);
- if(k==='T1')return box('#c3cbce')+lbl+T(cx,cy+6,'230 V~ / 24 V⎓',13)+`<circle id="d-T1" cx="${cx}" cy="${cy+20}" r="5"/>`;
- if(k==='F2')return box('#f4f5f4')+lbl+`<rect x="${cx-6}" y="${cy-6}" width="12" height="28" rx="3" fill="#cfe4ec" stroke="#59636b"/><path id="d-F2" d="M${cx} ${cy-4}v24" stroke="#444" stroke-width="2"/>`;
- if(k==='A1')return box('#2d3b45')+T(d.x+94,cy+6,'-A1 SPS',16,'#fff')+`<g id="d-A1"></g>`;
- if(q==='LT')return box('#e6e9e8')+`<rect x="${cx-19}" y="${cy-20}" width="38" height="30" rx="4" fill="#f26a1b" stroke="#8a3707"/><path d="M${cx} ${cy+10}v28" stroke="#5d6a73" stroke-width="7"/><circle id="d-${k}" cx="${cx+10}" cy="${cy-12}" r="4"/>`+T(cx,cy+58,'-'+k,14)+T(cx,cy+74,'Füllstand',13);
- if(q==='FL')return box('#e6e9e8')+`<path d="M${cx} ${cy-24}q-14 18 0 30" fill="none" stroke="#23303b" stroke-width="3"/><ellipse cx="${cx}" cy="${cy+18}" rx="20" ry="14" fill="#ffd21f" stroke="#8a6d00"/>`+T(cx,cy+58,'-'+k,14)+T(cx,cy+74,'Trockenlauf',13);
- if(k==='M1')return box('#e6e9e8')+`<rect x="${cx-62}" y="${cy-22}" width="100" height="72" rx="10" fill="#0e4c8a"/>`+[0,1,2,3,4].map(i=>`<path d="M${cx-54+i*18} ${cy-22}v72" stroke="#0a3560" stroke-width="4"/>`).join('')+`<rect x="${cx+38}" y="${cy+6}" width="34" height="14" fill="#9aa4aa"/>`+T(cx,cy+72,'-M1 '+(d.s||'Bandmotor'),14);
- if(q==='B1')return box('#e6e9e8')+`<rect x="${cx-22}" y="${cy-20}" width="44" height="52" rx="5" fill="#f26a1b" stroke="#8a3707"/><circle cx="${cx}" cy="${cy+8}" r="11" fill="#3b0d0d"/><circle id="d-${k}" cx="${cx+14}" cy="${cy-12}" r="4"/>`+T(cx,cy+58,'-'+k,14)+T(cx,cy+74,'Lichtschranke',13);
- const c={S2:'#c81414',S0:'#7a1717',S1:'#12703a',P1:'#bfe8cd',P2:'#f2c4c4'}[q];
- return box('#e6e9e8')+`<circle cx="${cx}" cy="${cy+4}" r="${k==='S2'?30:24}" fill="${k==='S2'?'#ffd21f':'#8b969d'}"/><circle id="d-${k}" cx="${cx}" cy="${cy+4}" r="${k==='S2'?23:19}" fill="${c}"/>`+T(cx,cy+56,'-'+k,14)+T(cx,cy+72,d.s||{S2:'Not-Halt',S0:'Stopp',S1:'Start',P1:'Betrieb',P2:'Störung'}[k],13)}
-function cab(){const {H,n}=PL.cab,fy=RY[n][0]-8,sh=DUCT[n-1][0]+DUCT[n-1][1]-10;let s=`<svg viewBox="0 0 1000 ${H}" id="svg"><rect width="1000" height="${H}" rx="8" fill="#eceeec"/><rect y="${fy}" width="1000" height="${H-fy}" fill="#cfd6d8"/>`;
- for(const [y,h] of DUCT)s+=`<rect x="8" y="${y}" width="984" height="${h}" fill="#c2c8ca"/>`;s+=`<path d="M8 10h44v${sh}H8zM948 10h44v${sh}h-44z" fill="#c2c8ca"/>`;
- for(let r=1;r<n;r++)s+=`<rect x="56" y="${RY[r][0]+RY[r][1]/2-9}" width="888" height="18" fill="#a9b2b6"/>`;
- for(const k in DEV)s+=`<g class="dev" data-d="${k}">${face(k)}</g>`;
- for(const w of WIRES)s+=wg(w,route(w));
- for(const n in CP){const [x,y,t]=CP[n],l=n.split(':')[1],k=n.split(':')[0];s+=term(n,x,y,`<text x="${x}" y="${t==='t'?y+21:y-12}" text-anchor="middle" font-size="12" fill="${['K1','K2','K3','A1'].includes(k)?'#fff':'#141a20'}">${l}</text>`)}
- return s+'<g id="leads"></g></svg>'}
-
+ let P;if(p===q)P=[[x,y],[a,y],[a,ly(p)],[b,ly(p)],[b,v],[u,v]];
+ else{const L=(x+u)/2<500,sx=(L?12:952)+36*LANE[(L?'L':'R')+'/'+w.i];P=[[x,y],[a,y],[a,ly(p)],[sx,ly(p)],[sx,ly(q)],[b,ly(q)],[b,v],[u,v]]}
+ return bend(P)}
+// Eckige Strecke mit gebogenen Ecken wie bei echten Adern
+function bend(P){const f=n=>+n.toFixed(1),D=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);P=P.filter((p,i)=>!i||D(p,P[i-1])>.05);let s=`M${f(P[0][0])} ${f(P[0][1])}`;
+ for(let i=1;i<P.length-1;i++){const [o,p,q]=[P[i-1],P[i],P[i+1]],a=D(o,p),b=D(p,q),r=Math.min(7,a/2,b/2),k=(c,l)=>f(p[0]+(c[0]-p[0])*r/l)+' '+f(p[1]+(c[1]-p[1])*r/l);s+=`L${k(o,a)}Q${f(p[0])} ${f(p[1])} ${k(q,b)}`}
+ const e=P[P.length-1];return s+`L${f(e[0])} ${f(e[1])}`}
+const wg=(w,d,real)=>`<g class="wg" data-w="${w.i}">${real?`<path d="${d}" fill="none" stroke="#0b1a2a" stroke-opacity=".32" stroke-width="4.4" stroke-linecap="round"/>`:''}<path class="w" d="${d}" fill="none" stroke="${COL[w.c]}" stroke-width="${real?2.9:2.2}" stroke-linejoin="round"/>${real&&w.c!=='e'?`<path d="${d}" fill="none" stroke="#fff" stroke-opacity="${w.c==='p'?.2:.26}" stroke-width="1" pointer-events="none"/>`:''}${w.c==='e'?`<path d="${d}" fill="none" stroke="#ffe14a" stroke-width="1" stroke-dasharray="6 6"/>`:''}<path class="wh" d="${d}"/></g>`;
+const term=(n,x,y,l,r=8)=>`<g class="t" data-t="${n}" tabindex="0" role="button" aria-label="Klemme ${n}"><circle class="ring" cx="${x}" cy="${y}" r="15" fill="transparent" stroke="none"/><circle cx="${x}" cy="${y}" r="${r}" fill="${r>6?'url(#gScr)':'#dfe3e4'}" stroke="#3c4650" stroke-width="1.5"/><path d="M${x-4} ${y-4}L${x+4} ${y+4}${r>6?`M${x+4} ${y-4}L${x-4} ${y+4}`:''}" stroke="#3c4650" stroke-width="2"/>${l||''}</g>`;
 // ---------- Schaltpläne ----------
 const no=(x,y,z)=>`<path d="M${x} ${z}L${x-14} ${y+8}"/>`,nc=(x,y,z)=>`<path d="M${x} ${z}L${x+12} ${y+4}M${x} ${y}H${x+14}"/>`;
 const PW={'X0:L1':[90,40],'X0:L2':[140,40],'X0:L3':[190,40],'X0:N':[430,40],'X0:PE':[490,40],'Q0:1':[90,85],'Q0:3':[140,85],'Q0:5':[190,85],'Q0:2':[90,135],'Q0:4':[140,135],'Q0:6':[190,135],'Q1:1':[90,205],'Q1:3':[140,205],'Q1:5':[190,205],'Q1:2':[90,255],'Q1:4':[140,255],'Q1:6':[190,255],'K1:1':[90,325],'K1:3':[140,325],'K1:5':[190,325],'K1:2':[90,375],'K1:4':[140,375],'K1:6':[190,375],'M1:U':[90,455],'M1:V':[140,455],'M1:W':[190,455],'M1:PE':[250,490],'F1:1':[370,205],'F1:2':[370,255],'T1:L':[370,320],'T1:N':[430,320],'T1:+':[370,390],'T1:-':[430,390],'F2:1':[370,440],'F2:2':[370,490],'X1:24V':[370,550],'X1:0V':[430,550]};
@@ -71,12 +50,6 @@ function plcView(){const P=S.plc;if(!P.on)return'<div class="plc"><h2>Keine Verb
  return`<div class="plc"><h2>Eingänge</h2><div class="io">${(PL.io||['Stopp','Start','Lichtstrahl frei','Rückmeldung Schütz','Motorschutz']).map((n,i)=>c(P.I[i],'I0.'+i+' '+n)).join('')}${PL.ai?(([w,t])=>`<span class="${w?'':'h'}">${t}</span>`)(PL.ai(P)):''}</div><h2>Ausgänge (vom Programm gefordert)</h2><div class="io">${(PL.qo||['Schütz','Grün','Rot']).map((n,i)=>c(P.Q[i],'Q0.'+i+' '+n)).join('')}</div><h2>Programm</h2>${(PL.rungs||RUNGS).map(([n,cs,q,f])=>{const v=f(P);return`<div class="rung"><b>${n}</b>${cs.map((t,i)=>c(v[i],t,'i')).join('')} → ${c(v.at(-1),q,'i')}</div>`}).join('')}</div>`}
 
 // ---------- Maschine ----------
-PLANTS.band.scene=`<path d="M-900 -40H1800V70H-900z" fill="#b4cad8"/>${[-800,-590,-380,-170,40,250,460,670,880,1090,1300,1510].map(x=>`<rect x="${x}" y="14" width="170" height="66" fill="#e9f4fa"/><path d="M${x+85} 14v66M${x} 47h170" stroke="#8ba5b5" stroke-width="4"/>`).join('')}<rect x="-900" y="186" width="2700" height="90" fill="#8d9aa3"/><path d="M-900 192H1800" stroke="#ffd21f" stroke-width="5"/>
-<g fill="#5d6a73">${[170,400,640].map(x=>`<path d="M${x} 140h16v62h-16zM${x-8} 200h32v6h-32z"/>`).join('')}</g><rect x="120" y="118" width="600" height="30" rx="15" fill="#23303b"/><path id="belt" d="M135 119H705" stroke="#7f8d97" stroke-width="4" stroke-dasharray="18 12"/><rect x="140" y="126" width="560" height="14" fill="#0e4c8a"/>
-<g><rect x="70" y="112" width="58" height="42" rx="7" fill="#0e4c8a"/>${[80,92,104].map(x=>`<path d="M${x} 112v42" stroke="#0a3560" stroke-width="4"/>`).join('')}<circle cx="135" cy="133" r="12" fill="#dfe5e8"/><path id="fan" d="M135 123v20M125 133h20" stroke="#23303b" stroke-width="3"/><text x="62" y="172" font-size="14" fill="#141a20">-M1</text></g>
-<g id="box"><rect x="140" y="66" width="62" height="52" fill="#c98d4e"/><path d="M190 66h12v52h-12z" fill="#a86f35"/><path d="M162 66h14v52h-14z" fill="#e6c08c"/></g>
-<g id="sens"><path d="M690 176V72" stroke="#5d6a73" stroke-width="6"/><rect x="674" y="70" width="30" height="24" rx="4" fill="#f26a1b"/><path id="beam" d="M674 90L640 112" stroke="#e01b1b" stroke-width="3"/><text x="710" y="84" font-size="14" fill="#141a20">-B1</text></g>
-<g><rect x="790" y="44" width="84" height="142" rx="4" fill="#e3e6e4" stroke="#8b969d" stroke-width="2"/><circle id="l1" cx="813" cy="70" r="11"/><circle id="l2" cx="851" cy="70" r="11"/><circle cx="813" cy="104" r="9" fill="#12703a"/><circle cx="851" cy="104" r="9" fill="#7a1717"/><rect x="812" y="126" width="40" height="40" fill="#ffd21f"/><circle cx="832" cy="146" r="14" fill="#c81414"/></g><text x="200" y="220" font-size="16" fill="#141a20" id="cnt"></text>`;
 function setPlant(id){usePlant(id);layout();if($('scene')._p===id)return;$('scene')._p=id;$('scene').innerHTML=PL.scene;
  for(const k of ['s1','s3']){$('b-'+k).hidden=!PL.ops[k];$('b-'+k).textContent=PL.ops[k]||''}
  $('jump').innerHTML='<option value="">Gehe zu …</option>'+Object.keys(DEV).map(k=>`<option value="${k}">-${k} ${DEV[k].n}</option>`).join('')}
@@ -84,7 +57,7 @@ let last=0,acc=0,bx=0;
 function frame(ts){const dt=Math.min(.2,(ts-last)/1e3||0);last=ts;acc+=dt;if(area!=='lab'&&acc>=.1){step(acc);acc=0}
  if(S.run&&area!=='lab'&&!PL.paint){bx+=dt*92;$('belt').setAttribute('stroke-dashoffset',-bx);$('fan').setAttribute('transform',`rotate(${bx*3} 135 133)`)}
  requestAnimationFrame(frame)}
-const lamp=(e,v,on,off)=>{const p=Math.min(1,v/24);e.setAttribute('fill',p>.05?on:off);e.setAttribute('opacity',p>.05?.35+.65*p*p:1)};
+const lamp=(e,v,on,off)=>{const p=Math.min(1,v/24);e.setAttribute('fill',p>.05?on:off);e.setAttribute('opacity',p>.05?.35+.65*p*p:1);e.setAttribute('stroke',on);e.setAttribute('stroke-opacity',.38);e.setAttribute('stroke-width',p>.05?12*p*p:0)};
 function step(dt){for(const e of tick(dt))snd({clack:140,fuse:900,trip:70}[e],.09);paint();if(area==='prog'){progLive();return}readMeter();renderHot();coach();
  if(repaired&&!closed&&!told&&S.okRun>=3){told=1;$('msg').textContent='Probelauf sauber. Du kannst den Auftrag abschließen.';panel('order')}}
 function paint(){
@@ -95,13 +68,13 @@ function paint(){
  $('stat').textContent=!S.q0?(loto>1?'Hauptschalter aus und gesichert':'Hauptschalter aus'):S.run&&!PL.stat?'Band läuft':S.hum?'Motor brummt und dreht nicht':!S.q1?'Motorschutz Q1 hat ausgelöst ('+(S.trip||'')+')':S.s2?'Not-Halt gedrückt':S.fest?.s0?'Stopp wird festgehalten':PL.stat?PL.stat():S.beam||S.lift?'Kiste am Bandende, Band wartet':'Band steht';
  if(area!=='jobs')return;
  if(tab==='cab'){const g=(i,h)=>{const e=$('d-'+i);if(e&&e._h!==h){e._h=h;e.innerHTML=h}},c=k=>[DEV[k].x+DEV[k].w/2,DEV[k].y+DEV[k].h/2];let [x,y]=c('Q0');
-  g('Q0',`<g transform="rotate(${S.q0?0:90} ${x+14} ${y})"><circle cx="${x+14}" cy="${y}" r="20" fill="#c81414"/><rect x="${x+9}" y="${y-24}" width="10" height="48" rx="3" fill="#7a0c0c"/></g>${loto>1?`<path d="M${x+32} ${y+2}v-8a8 8 0 0 1 16 0v8" fill="none" stroke="#59636b" stroke-width="4"/><rect x="${x+28}" y="${y+2}" width="24" height="18" rx="3" fill="#0e4c8a"/>`:''}`);
-  for(const k of ['Q1','F1']){[x,y]=c(k);const on=k==='Q1'?S.q1:S.f1;g(k,`<rect x="${x-9}" y="${y-6}" width="18" height="28" rx="3" fill="#59636b"/><rect x="${x-7}" y="${on?y-4:y+8}" width="14" height="12" rx="2" fill="${on?'#c81414':'#12703a'}"/><text x="${x+15}" y="${y+14}" font-size="13" fill="#141a20">${on?'1':'0'}</text>`)}
-  for(const K of PL.K){[x,y]=c(K);g(K,`<rect x="${x-24}" y="${y-5}" width="48" height="24" rx="3" fill="#15181b"/><rect x="${x-18}" y="${S[K.toLowerCase()]?y+6:y-2}" width="36" height="9" fill="#f26a1b"/>`)}
-  $('d-T1').setAttribute('fill',S.psu?'#19d46a':'#5f6b72');$('d-F2').setAttribute('d',`M${c('F2')[0]} ${c('F2')[1]-4}v${S.f2?24:7}`);$('d-'+(DEV.B3?'B3':'B1')).setAttribute('fill',S.b1on?'#ffd21f':'#5a2a0a');
+  g('Q0',`<g transform="rotate(${S.q0?0:90} ${x+14} ${y})"><circle cx="${x+14}" cy="${y}" r="15" fill="url(#gRed)" stroke="#5d0606"/><rect x="${x+8}" y="${y-20}" width="12" height="40" rx="4" fill="#8d0f0f" stroke="#4c0505"/><path d="M${x+11} ${y-16}v32" stroke="#ff9d94" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/></g>${loto>1?`<path d="M${x+32} ${y+2}v-8a8 8 0 0 1 16 0v8" fill="none" stroke="#59636b" stroke-width="4"/><rect x="${x+28}" y="${y+2}" width="24" height="18" rx="3" fill="#0e4c8a"/>`:''}`);
+  for(const k of ['Q1','F1']){[x,y]=c(k);const on=k==='Q1'?S.q1:S.f1;g(k,`<rect x="${x-10}" y="${y-16}" width="20" height="34" rx="3" fill="#2a343b"/><rect x="${x-8}" y="${on?y-14:y+2}" width="16" height="14" rx="2" fill="${on?'url(#gRed)':'url(#gGrn)'}"/><path d="M${x-5} ${on?y-10:y+6}h10M${x-5} ${on?y-6:y+10}h10" stroke="#fff" stroke-opacity=".5"/><text x="${x+15}" y="${y+14}" font-size="13" fill="#141a20">${on?'1':'0'}</text>`)}
+  for(const K of PL.K){[x,y]=c(K);g(K,`<rect x="${x-24}" y="${y-14}" width="48" height="29" rx="4" fill="#0d1215" stroke="#66757f"/><rect x="${x-18}" y="${S[K.toLowerCase()]?y+1:y-11}" width="36" height="12" rx="2" fill="url(#gOr)"/><path d="M${x-12} ${S[K.toLowerCase()]?y+7:y-5}h24" stroke="#7a3208" stroke-width="1.5"/>`)}
+  $('d-T1').setAttribute('fill',S.psu?'#19d46a':'#5f6b72');$('d-F2').setAttribute('d',`M${c('F2')[0]} ${c('F2')[1]-8}v${S.f2?19:6}`);$('d-'+(DEV.B3?'B3':'B1')).setAttribute('fill',S.b1on?'#ffd21f':'#5a2a0a');
   if(DEV.Y1){[x,y]=c('Y1');const r=S.br?31:27;g('Y1',`<path d="M${x-r} ${y-8}v32M${x+r} ${y-8}v32" stroke="${S.br?'#18a558':'#c81414'}" stroke-width="6" stroke-linecap="round"/>`);
-   for(const [k,v] of [['B1',S.pos>=100],['B2',S.pos<=0]]){[x,y]=c(k);$('d-'+k).setAttribute('d',`M${x} ${y-10}l${v?20:14} ${v?-4:-18}`)}}
-  const P=S.plc,a=(n,v,dy)=>`<circle cx="${CP['A1:'+n][0]}" cy="${CP['A1:'+n][1]+dy}" r="5" fill="${v?'#19d46a':'#55646f'}"/>`;
+   for(const [k,v] of [['B1',S.pos>=100],['B2',S.pos<=0]]){[x,y]=c(k);$('d-'+k).setAttribute('d',`M${x} ${y-10}l${v?20:14} ${v?-4:-18}m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0`)}}
+  const P=S.plc,a=(n,v,dy)=>`<circle cx="${CP['A1:'+n][0]}" cy="${CP['A1:'+n][1]+dy}" r="${v?8:0}" fill="#19d46a" opacity=".3"/><circle cx="${CP['A1:'+n][0]}" cy="${CP['A1:'+n][1]+dy}" r="4.5" fill="${v?'#3df08c':'#55646f'}" stroke="#0a1014"/>`;
   g('A1',P.I.map((v,i)=>a('I0.'+i,v,34)).join('')+P.Q.map((v,i)=>a('Q0.'+i,v,-34)).join('')+a('L+',P.on,34));
   for(const [k,v,a] of [['S0',S.s0,19],['S1',S.s1,19],['S3',S.s3,19],['S2',S.s2,23]]){if(!DEV[k])continue;$('d-'+k).setAttribute('r',v?a-5:a);$('d-'+k).setAttribute('stroke',v?'#ffd21f':'none');$('d-'+k).setAttribute('stroke-width',4)}
   lamp($('d-P1'),S.p1,'#19d46a','#9fc7ad');lamp($('d-P2'),S.p2,'#ff2a2a','#cf9a9a')}
@@ -120,7 +93,8 @@ function meterUI(){$('modes').innerHTML=MODES.map(m=>`<button data-m="${m[0]}" c
  $('pr').innerHTML='Rot<br>'+(probes[0]||'–');$('pb').innerHTML='Schwarz<br>'+(probes[1]||'–');$('pr').classList.toggle('act',!lead);$('pb').classList.toggle('act',!!lead);
  if(mode==='amp'){$('pr').innerHTML='Zange<br>'+(clamp!=null?WIRES[clamp].id:'–');$('pb').innerHTML='Ader<br>antippen'}
  if(job.id!=='tour'||cs<0)$('tip').textContent=tab==='plc'?'Grün heißt: Signal 1.':mode==='amp'?'Tippe eine Ader oder ihre Klemme an, um die Stromzange anzulegen, noch einmal, um sie abzunehmen.':'Tippe eine Klemme an, um die '+(lead?'schwarze':'rote')+' Messspitze zu setzen, noch einmal, um sie abzunehmen. Tippe Geräte oder Adern an, um sie zu bedienen oder zu reparieren.';
- const P=tab==='cab'?CP:tab==='pow'?PL.PW||PW:PL.CT||CT,e=$('leads');if(e)e.innerHTML=mode==='amp'?'':probes.map((n,i)=>n&&P[n]?`<g pointer-events="none"><path d="M${P[n][0]} ${P[n][1]}l${i?20:-20} -34" stroke="${i?'#111':'#d01616'}" stroke-width="7" stroke-linecap="round"/><circle cx="${P[n][0]}" cy="${P[n][1]}" r="5" fill="#ffd21f" stroke="#111"/></g>`:'').join('');
+ const P=tab==='cab'?CP:tab==='pow'?PL.PW||PW:PL.CT||CT,e=$('leads');if(e)e.innerHTML=mode==='amp'?'':probes.map((n,i)=>{if(!n||!P[n])return'';const [x,y,t]=P[n],f=t==='b'?1:-1,h=i?1:-1,c=i?'#23292e':'#d01616',l=(d,k,w,o=1)=>`<path d="${d}" stroke="${k}" stroke-width="${w}" stroke-opacity="${o}" stroke-linecap="round"/>`,a=x+h*9,b=y+f*15;
+  return`<g pointer-events="none">${l(`M${x} ${y}L${a} ${b}`,'#6d7a83',4)+l(`M${a} ${b}l${h*17} ${f*28}`,'#0b1a2a',13,.4)+l(`M${a} ${b}l${h*17} ${f*28}`,c,10)+l(`M${a+h-1} ${b+f*2}l${h*15} ${f*25}`,'#fff',2,.4)+l(`M${a-h*3} ${b+f*6}l${h*12} ${-f*7}`,c,5)}<circle cx="${x}" cy="${y}" r="4" fill="#ffd21f" stroke="#111"/></g>`}).join('');
  document.querySelectorAll('.wg').forEach(e=>e.classList.toggle('sel',mode==='amp'?+e.dataset.w===clamp:sel===+e.dataset.w));
  document.querySelectorAll('.dev').forEach(e=>e.classList.toggle('sel',sel===e.dataset.d));if(cShown>=0)marks()}
 const setLead=n=>{const i=probes.indexOf(n);if(i>=0){probes[i]=null;lead=i}else{probes[lead]=n;lead^=1;}sel=n;solveAll();meterUI();readMeter();info()};

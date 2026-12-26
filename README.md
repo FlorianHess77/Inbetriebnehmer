@@ -32,6 +32,7 @@ Jeder Push auf `main` stellt das Spiel über GitHub Actions auf GitHub Pages ber
 | `sim.js` | Schaltungsberechnung und erste Anlage: Förderband |
 | `tor.js` | Zweite Anlage: Hubtor |
 | `pumpe.js` | Dritte Anlage: Pumpstation |
+| `grafik.js` | Farbverläufe, Gerätefronten und Maschinenbilder |
 | `data.js` | Arbeitsaufträge und Gesetze |
 | `app.js` | Oberfläche, Messgerät, Rundgang, SPS-Aufgaben und Labor |
 | `install.js`, `sw.js`, `manifest.webmanifest` | Installation als App und Offline-Betrieb |
