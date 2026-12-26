@@ -2,9 +2,16 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Störungsdienst</title>
 <meta name="claude:search" content="Lernspiel zur Elektrotechnik auf Deutsch: Fehlersuche an einem simulierten Förderband mit Schaltschrank, Schaltplan, SPS und Multimeter. Man nimmt Arbeitsaufträge an, misst, schaltet frei und repariert, programmiert die SPS in fünf Aufgaben und rechnet Aufgaben zu den Gesetzen der Elektrik. Fürs Handy und den Computer, blau, lichtgrau und orange. Auch: SPS-Simulator, Troubleshooting-Simulator, Elektriker-Spiel.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<meta name="description" content="Lernspiel zur Elektrotechnik: Fehlersuche, SPS programmieren, Gesetze der Elektrik">
+<meta name="theme-color" content="#0e4c8a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Störungsdienst">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css"></head><body class="m-jobs">
-<header><h1>Störungsdienst</h1><nav aria-label="Bereiche"><button id="nav-jobs">Aufträge</button><button id="nav-prog">SPS</button><button id="nav-lab">Gesetze</button></nav><p id="rank"></p><button id="mute" aria-pressed="false">Ton an</button></header>
+<header><h1>Störungsdienst</h1><nav aria-label="Bereiche"><button id="nav-jobs">Aufträge</button><button id="nav-prog">SPS</button><button id="nav-lab">Gesetze</button></nav><p id="rank"></p><button id="inst" hidden>Installieren</button><button id="mute" aria-pressed="false">Ton an</button></header>
 <section class="scene" id="sceneBox"><div class="pic"><svg id="scene" viewBox="0 0 900 230" role="img" aria-label="Förderband mit Motor, Lichtschranke und Bedientafel"></svg><p id="stat" aria-live="polite"></p></div>
  <div class="ops"><button id="b-s1" class="g">Start</button><button id="b-s0" class="r">Stopp</button><button id="b-s2" class="e">Not-Halt</button></div></section>
 <main id="jobs"><div class="work">
@@ -24,4 +31,4 @@
   <p class="how">Kontakte in einer Zeile gelten zusammen (und). Tippe einen Kontakt an, um ihn mit NICHT umzukehren. Grün heißt: erfüllt. Dein Programm läuft sofort auf dem Band oben.</p></section><div id="rungs"></div></div></main>
 <main id="lab" hidden><div class="labs"><div class="pick"><select id="lawsel" aria-label="Gesetz wählen"></select><button id="lp" aria-label="Voriges Gesetz">‹</button><button id="ln" aria-label="Nächstes Gesetz">›</button></div><nav id="lawlist" aria-label="Gesetze"></nav><article id="law"></article></div></main>
 <p id="msg" role="status"></p>
-<script src="sim.js"></script><script src="data.js"></script><script src="app.js"></script></body></html>
+<script src="sim.js"></script><script src="data.js"></script><script src="app.js"></script><script src="install.js"></script></body></html>

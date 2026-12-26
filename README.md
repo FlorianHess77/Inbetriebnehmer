@@ -6,9 +6,21 @@ Lernspiel zur Elektrotechnik für Handy und Computer. Ein Förderband streikt, u
 - **SPS:** fünf Programmieraufgaben mit automatischer Prüfung.
 - **Gesetze:** 44 Themen mit Schiebereglern, Kurven und Rechenaufgaben.
 
-## Starten
+## Spielen und installieren
 
-`index.html` im Browser öffnen. Es gibt nichts zu installieren und keinen Build-Schritt. Nur die Schriftart wird aus dem Internet geladen, ohne Verbindung nimmt der Browser eine Ersatzschrift.
+Online: https://florianhess77.github.io/Inbetriebnehmer/
+
+**Android:** Die Adresse in Chrome öffnen und oben auf **Installieren** tippen. Fehlt der Knopf, im Chrome-Menü **⋮** den Eintrag **App installieren** oder **Zum Startbildschirm hinzufügen** wählen.
+
+**iPhone:** Die Adresse in Safari öffnen, auf **Teilen** tippen und **Zum Home-Bildschirm** wählen.
+
+Danach startet das Spiel über sein eigenes Symbol und läuft auch ohne Internet. Neue Versionen lädt es beim nächsten Start mit Internet selbst.
+
+**Am Computer ohne Installation:** Repo herunterladen und `index.html` öffnen.
+
+## Veröffentlichung
+
+Jeder Push auf `main` stellt das Spiel über GitHub Actions auf GitHub Pages bereit. Einmalig nötig: Settings → Pages → Source auf **GitHub Actions** stellen.
 
 ## Dateien
 
@@ -19,5 +31,7 @@ Lernspiel zur Elektrotechnik für Handy und Computer. Ein Förderband streikt, u
 | `sim.js` | Geräte, Adern, Schaltungsberechnung und Ablauf der Anlage |
 | `data.js` | Arbeitsaufträge und Gesetze |
 | `app.js` | Oberfläche, Messgerät, Rundgang, SPS-Aufgaben und Labor |
+| `install.js`, `sw.js`, `manifest.webmanifest` | Installation als App und Offline-Betrieb |
+| `fonts/` | Schriften Barlow und Barlow Semi Condensed (SIL Open Font License) |
 
 Das Spiel ist zum Üben gedacht und ersetzt keine Ausbildung an echten Anlagen.

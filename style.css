@@ -1,3 +1,9 @@
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:500;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-700-normal.woff2) format("woff2")}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#10161d);--ink:light-dark(#141a20,#eef2f5);--mut:light-dark(#4c5863,#a9b5c0);--pan:light-dark(#e6e9e8,#1c252e);--line:light-dark(#b9c0c2,#3a4753);--blue:#0e4c8a;--link:light-dark(#0e4c8a,#8fc1f2);--or:#f26a1b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
@@ -10,7 +16,7 @@ header p{margin-left:auto;font-weight:500;font-variant-numeric:tabular-nums}head
 button,select,input{font-size:16px;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 14px;cursor:pointer;touch-action:manipulation}
 button{font-weight:600}button:disabled{opacity:.5;cursor:default}select{max-width:100%;text-overflow:ellipsis}
 :focus-visible{outline:3px solid var(--or);outline-offset:2px}
-header button{background:transparent;color:#fff;border-color:#ffffff70}header button.on{background:#fff;color:var(--blue)}
+header button{background:transparent;color:#fff;border-color:#ffffff70}header #inst{background:var(--or);border-color:var(--or);color:#1a0d02}header button.on{background:#fff;color:var(--blue)}
 .on{background:var(--blue);color:#fff;border-color:var(--blue)}.pri{background:var(--or);border-color:var(--or);color:#1a0d02}
 .scene{background:#c9dbe6;color:#141a20;overflow:hidden}.pic{position:relative}.scene svg{display:block;width:100%;max-width:1100px;margin:auto;overflow:visible}
 #stat{position:absolute;left:max(16px,3vw);top:10px;background:#141a20;color:#fff;padding:3px 12px;border-radius:14px;font-weight:600;font-size:15px}
@@ -62,6 +68,7 @@ svg text{font-family:"Barlow Semi Condensed",Arial,sans-serif;font-weight:600}
 }
 @media(max-height:640px) and (max-width:900px) and (orientation:portrait){.m-jobs #scene{height:70px}aside section{max-height:31vh}}
 @media(max-width:400px){header nav button{padding:4px 2px}header{gap:6px}}@media(max-width:375px){header p{display:none}}
+@media(max-width:480px){header:has(#inst:not([hidden])) p{display:none}header #inst{padding:4px 8px;font-size:14px}}@media(max-width:400px){header:has(#inst:not([hidden])) #mute{display:none}}
 @media(min-height:641px) and (max-height:740px) and (max-width:480px){.m-jobs #scene{height:82px}}
 @media(max-height:740px) and (max-width:900px) and (orientation:portrait){.m-jobs aside section{max-height:28vh}.m-jobs .stage:has(.coach)~aside section{max-height:25vh}}
 @media(max-height:580px) and (max-width:900px) and (orientation:portrait){.m-jobs aside section{max-height:25vh}}
