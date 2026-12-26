@@ -1,7 +1,7 @@
 // Offline-Betrieb: alle Dateien beim ersten Besuch speichern, danach zuerst das Netz, sonst der Speicher.
 // Der Speicher gilt für die ganze Domain, darum nur Einträge mit eigenem Namen anfassen.
-const PRE = 'stoerdienst-', CACHE = PRE + '1';
-const FILES = ['./', 'index.html', 'style.css', 'sim.js', 'data.js', 'app.js', 'install.js', 'manifest.webmanifest',
+const PRE = 'stoerdienst-', CACHE = PRE + '2';
+const FILES = ['./', 'index.html', 'style.css', 'sim.js', 'tor.js', 'data.js', 'app.js', 'install.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   ...[400, 500, 600].map(w => `fonts/barlow-latin-${w}-normal.woff2`),
   ...[500, 600, 700].map(w => `fonts/barlow-semi-condensed-latin-${w}-normal.woff2`)];

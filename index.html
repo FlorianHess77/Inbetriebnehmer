@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Störungsdienst</title>
-<meta name="claude:search" content="Lernspiel zur Elektrotechnik auf Deutsch: Fehlersuche an einem simulierten Förderband mit Schaltschrank, Schaltplan, SPS und Multimeter. Man nimmt Arbeitsaufträge an, misst, schaltet frei und repariert, programmiert die SPS in fünf Aufgaben und rechnet Aufgaben zu den Gesetzen der Elektrik. Fürs Handy und den Computer, blau, lichtgrau und orange. Auch: SPS-Simulator, Troubleshooting-Simulator, Elektriker-Spiel.">
+<meta name="claude:search" content="Lernspiel zur Elektrotechnik auf Deutsch: Fehlersuche an einem simulierten Förderband und einem Hubtor mit Schaltschrank, Schaltplan, SPS und Multimeter. Man nimmt Arbeitsaufträge an, misst, schaltet frei und repariert, programmiert die SPS in fünf Aufgaben und rechnet Aufgaben zu den Gesetzen der Elektrik. Fürs Handy und den Computer, blau, lichtgrau und orange. Auch: SPS-Simulator, Troubleshooting-Simulator, Elektriker-Spiel.">
 <meta name="description" content="Lernspiel zur Elektrotechnik: Fehlersuche, SPS programmieren, Gesetze der Elektrik">
 <meta name="theme-color" content="#0e4c8a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,15 +12,15 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css"></head><body class="m-jobs">
 <header><h1>Störungsdienst</h1><nav aria-label="Bereiche"><button id="nav-jobs">Aufträge</button><button id="nav-prog">SPS</button><button id="nav-lab">Gesetze</button></nav><p id="rank"></p><button id="inst" hidden>Installieren</button><button id="mute" aria-pressed="false">Ton an</button></header>
-<section class="scene" id="sceneBox"><div class="pic"><svg id="scene" viewBox="0 0 900 230" role="img" aria-label="Förderband mit Motor, Lichtschranke und Bedientafel"></svg><p id="stat" aria-live="polite"></p></div>
- <div class="ops"><button id="b-s1" class="g">Start</button><button id="b-s0" class="r">Stopp</button><button id="b-s2" class="e">Not-Halt</button></div></section>
+<section class="scene" id="sceneBox"><div class="pic"><svg id="scene" viewBox="0 0 900 230" role="img" aria-label="Anlage mit Motor, Sensoren und Bedientafel"></svg><p id="stat" aria-live="polite"></p></div>
+ <div class="ops"><button id="b-s1" class="g">Start</button><button id="b-s3" class="g" hidden>Zu</button><button id="b-s0" class="r">Stopp</button><button id="b-s2" class="e">Not-Halt</button></div></section>
 <main id="jobs"><div class="work">
  <section class="stage"><div class="tabs" id="tabs"></div>
   <div class="zoom" id="zoom"><select id="tabsel" aria-label="Ansicht"></select><select id="jump" aria-label="Zu einem Gerät springen"></select><button id="zo" aria-label="Verkleinern">−</button><button id="zi" aria-label="Vergrößern">+</button></div><div class="vw"><div id="view"></div></div>
   <div class="tip" id="tip"></div></section>
  <aside>
   <div id="dock"><button data-p="order">Auftrag</button><button data-p="meter">Messen</button><button data-p="info">Gerät</button><button data-p="loto">Sicherheit</button></div>
-  <section class="order" data-s="order"><label for="job">Arbeitsauftrag</label><select id="job"></select><p id="say"></p><div id="hints"></div>
+  <section class="order" data-s="order"><div class="row" id="plants" role="group" aria-label="Anlage"></div><label for="job">Arbeitsauftrag</label><select id="job"></select><p id="say"></p><div id="hints"></div>
    <div class="row"><button id="hint">Tipp (−10)</button><button id="done" class="pri">Auftrag abschließen</button></div><div id="notes"></div></section>
   <section class="meter" data-s="meter"><div class="mt"><div class="lcd"><b id="lcd">0,00</b><span id="unit">V⎓</span></div><button id="pr" class="lead"></button><button id="pb" class="lead"></button></div><div class="row" id="modes"></div></section>
   <section id="info" data-s="info"></section>
@@ -31,4 +31,4 @@
   <p class="how">Kontakte in einer Zeile gelten zusammen (und). Tippe einen Kontakt an, um ihn mit NICHT umzukehren. Grün heißt: erfüllt. Dein Programm läuft sofort auf dem Band oben.</p></section><div id="rungs"></div></div></main>
 <main id="lab" hidden><div class="labs"><div class="pick"><select id="lawsel" aria-label="Gesetz wählen"></select><button id="lp" aria-label="Voriges Gesetz">‹</button><button id="ln" aria-label="Nächstes Gesetz">›</button></div><nav id="lawlist" aria-label="Gesetze"></nav><article id="law"></article></div></main>
 <p id="msg" role="status"></p>
-<script src="sim.js"></script><script src="data.js"></script><script src="app.js"></script><script src="install.js"></script></body></html>
+<script src="sim.js"></script><script src="tor.js"></script><script src="data.js"></script><script src="app.js"></script><script src="install.js"></script></body></html>

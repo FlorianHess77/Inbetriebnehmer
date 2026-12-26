@@ -1,8 +1,9 @@
 # Störungsdienst
 
-Lernspiel zur Elektrotechnik für Handy und Computer. Ein Förderband streikt, und du findest den Fehler mit Schaltschrank, Schaltplan, SPS-Anzeige und Multimeter.
+Lernspiel zur Elektrotechnik für Handy und Computer. Eine Anlage streikt, und du findest den Fehler mit Schaltschrank, Schaltplan, SPS-Anzeige und Multimeter.
 
-- **Aufträge:** 16 Störungen in drei Stufen, zufällige Störungen und ein geführter Rundgang. Die Messwerte werden aus der Schaltung berechnet.
+- **Anlagen:** Förderband und Hubtor mit Wendeschützen, Motorbremse und Endschaltern.
+- **Aufträge:** 28 Störungen in drei Stufen, zufällige Störungen und ein geführter Rundgang. Die Messwerte werden aus der Schaltung berechnet.
 - **SPS:** fünf Programmieraufgaben mit automatischer Prüfung.
 - **Gesetze:** 44 Themen mit Schiebereglern, Kurven und Rechenaufgaben.
 
@@ -28,7 +29,8 @@ Jeder Push auf `main` stellt das Spiel über GitHub Actions auf GitHub Pages ber
 | --- | --- |
 | `index.html` | Seitenaufbau |
 | `style.css` | Gestaltung und Handyansicht |
-| `sim.js` | Geräte, Adern, Schaltungsberechnung und Ablauf der Anlage |
+| `sim.js` | Schaltungsberechnung und erste Anlage: Förderband |
+| `tor.js` | Zweite Anlage: Hubtor |
 | `data.js` | Arbeitsaufträge und Gesetze |
 | `app.js` | Oberfläche, Messgerät, Rundgang, SPS-Aufgaben und Labor |
 | `install.js`, `sw.js`, `manifest.webmanifest` | Installation als App und Offline-Betrieb |
