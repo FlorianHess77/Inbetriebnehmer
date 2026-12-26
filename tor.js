@@ -21,7 +21,7 @@
   B2:{ty:'ES',s:'Tor unten',n:'Endschalter unten',d:'Öffner 11/12. Öffnet, wenn das Tor ganz unten ist. Sonst liegen 24 V am Eingang I0.4.',w:74,t:['11','12'],fix:1},
   B3:{ty:'B1',n:'Lichtschranke Durchfahrt',d:'PNP, 24 V DC. Freier Lichtstrahl: Q führt 24 V. Ist der Strahl unterbrochen, fährt das Tor nicht zu.',w:88,t:['+','-','Q'],fix:1},
   Y1:{ty:'Y',n:'Motorbremse',d:'Hält das Tor, wenn sie stromlos ist. Zum Lüften braucht sie 24 V DC, mindestens etwa 17 V. Spule 24 Ω, also 1 A.',w:74,t:['1','2'],fix:1},
-  M1:{s:'Tormotor',n:'Tormotor',d:'Asynchronmotor 1,5 kW, 400 V Stern, 3,4 A. Je Wicklung 5 Ω, also 10 Ω zwischen zwei Klemmen. Die Drehrichtung hängt von der Reihenfolge der Leiter ab.',w:150,t:['U','V','W','PE'],fix:1}
+  M1:{s:'Tormotor',n:'Tormotor',d:'Asynchronmotor 1,5 kW, 400 V Stern, 3,4 A. Je Wicklung 5 Ω, also 10 Ω zwischen zwei Klemmen. Beim Anlauf und wenn er blockiert, zieht er etwa das Sechsfache, rund 20 A. Die Drehrichtung hängt von der Reihenfolge der Leiter ab.',w:150,t:['U','V','W','PE'],fix:1}
  };
  D.A1.w=740;D.X1.w=104;D.F1.w=52;D.T1.w=150;D.X0.w=130;D.Q0.w=112;D.Q1.w=140;D.K1.w=D.K2.w=190;
  const cab=place(D,[['X0','Q0','F1','T1','F2'],['X1','A1'],['Q1','K1','K2'],['S2','S0','S1','S3','P1','P2','B1','B2','B3','Y1','M1']]);
@@ -59,16 +59,16 @@
   plc(P,dt){const I=P.I;
    P.M=(I[1]||P.M)&&I[0]&&I[3]&&I[7]&&!P.M2?1:0;P.M2=(I[2]||P.M2)&&I[0]&&I[4]&&I[5]&&I[7]&&!P.M?1:0;
    P.tf=(P.M||P.M2)&&!I[6]?P.tf+dt:0;P.Q=[P.M,P.M2,P.M||P.M2,!I[7]||P.tf>1?1:0]},
-  mech(dt,act){
+  mech(dt){
    S.br=!F('Y1','open')&&Math.abs(uDC('Y1:1','Y1:2'))>17?1:0;
-   const v=n=>[Vac[NI[n]][0]-Vac[NI['M1:*']][0],Vac[NI[n]][1]-Vac[NI['M1:*']][1]],[a,b]=v('M1:U'),[c,d]=v('M1:V');
-   const dir=act===3?Math.sign(b*c-a*d):0;S.dir=dir;
-   S.block=act===3&&(!S.br||dir>0&&S.pos>=108||dir<0&&S.pos<=-8)?1:0;S.run=act===3&&!S.block?1:0;
-   if(S.run){S.pos=Math.max(-8,Math.min(108,S.pos+dir*dt*18));S.go=S.p2>5?0:S.p1>20?dir:S.go}
-   else if(act<2&&S.go){if(S.go>0&&S.pos>=100&&S.pos<107.9)S.up=1;if(S.go<0&&S.pos<=0&&S.pos>-7.9)S.dn=1;S.go=0;if(S.up&&S.dn)S.okRun=3}
+   const held=()=>!S.br||S.dir>0&&S.pos>=108||S.dir<0&&S.pos<=-8,h=held();
+   runMotor(dt,h);if(!h&&held())runMotor(0,1);
+   S.block=S.on&&held()&&!S.hum?1:0;const dir=S.dir;
+   if(S.run){S.pos=Math.max(-8,Math.min(108,S.pos+dir*dt*18*S.n));S.go=S.p2>5?0:S.p1>20?dir:S.go}
+   else if(!S.on&&S.go){if(S.go>0&&S.pos>=100&&S.pos<107.9)S.up=1;if(S.go<0&&S.pos<=0&&S.pos>-7.9)S.dn=1;S.go=0;if(S.up&&S.dn)S.okRun=3}
    // Stapler fährt durch, sobald das Tor offen steht
    if(S.fork>0&&(S.pos>=97||S.fork>.3)){S.fork+=dt/3.2;if(S.fork>=1){S.fork=0;S.served=1;S.count++}}
-   else if(!S.fork&&!S.served&&S.pos>=99&&!act){S.wait+=dt;if(S.wait>1.5){S.wait=0;S.fork=.01}}
+   else if(!S.fork&&!S.served&&S.pos>=99&&!S.on){S.wait+=dt;if(S.wait>1.5){S.wait=0;S.fork=.01}}
    if(S.pos<=1)S.served=0;S.beam=S.fork>.38&&S.fork<.66?1:0},
   // ---- Zeichnung ----
   io:['Stopp','Auf','Zu','nicht oben','nicht unten','Lichtstrahl frei','Rückmeldung Schütz','Motorschutz'],qo:['Schütz Auf','Schütz Zu','Grün','Rot'],

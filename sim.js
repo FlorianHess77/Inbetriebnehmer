@@ -2,7 +2,7 @@
 let DEV={
  X0:{n:'Einspeisung',d:'Netz 3/N/PE 400/230 V, 50 Hz. Steht auch bei ausgeschaltetem Hauptschalter unter Spannung.',w:130,b:['L1','L2','L3','N','PE'],fix:0},
  Q0:{n:'Hauptschalter',d:'Trennt die ganze Anlage dreipolig vom Netz. Abschließbar.',w:112,t:['1','3','5'],b:['2','4','6'],fix:1},
- Q1:{n:'Motorschutzschalter',d:'Eingestellt auf 3,6 A. Löst bei Überlast verzögert und bei Kurzschluss sofort aus. Hilfskontakt 13/14 meldet an die SPS.',w:140,t:['1','3','5','13'],b:['2','4','6','14'],fix:1},
+ Q1:{n:'Motorschutzschalter',d:'Eingestellt auf 3,6 A. Löst bei Überlast verzögert und bei Kurzschluss (etwa 13-facher Wert) sofort aus. Den kurzen Anlaufstrom hält er aus. Leichte Überlast läuft im Spiel schneller ab als in echt. Hilfskontakt 13/14 meldet an die SPS.',w:140,t:['1','3','5','13'],b:['2','4','6','14'],fix:1},
  K1:{n:'Schütz Bandmotor',d:'Spule A1/A2: 24 V DC, 96 Ω. Zieht ab etwa 17 V an. Hauptkontakte 1/2, 3/4, 5/6, Hilfskontakt 13/14 als Rückmeldung.',w:160,t:['A1','1','3','5','13'],b:['A2','2','4','6','14'],fix:1},
  F1:{n:'Leitungsschutzschalter',d:'B6, schützt die Zuleitung zum Netzteil.',w:52,t:['1'],b:['2'],fix:1},
  T1:{n:'Netzteil 24 V DC',d:'Macht aus 230 V AC geregelte 24 V DC.',w:160,t:['L','N'],b:['+','-'],fix:1},
@@ -15,7 +15,7 @@ let DEV={
  P1:{n:'Meldeleuchte grün',d:'Leuchtet, wenn die Anlage gestartet ist. 24 V, 500 Ω.',w:92,t:['1','2'],fix:1},
  P2:{n:'Meldeleuchte rot',d:'Leuchtet bei Störung. 24 V, 500 Ω.',w:92,t:['1','2'],fix:1},
  B1:{n:'Lichtschranke Bandende',d:'PNP, 24 V DC. Freier Lichtstrahl: Q führt 24 V. Kiste im Strahl oder Fehler: 0 V.',w:120,t:['+','-','Q'],fix:1},
- M1:{n:'Bandmotor',d:'Asynchronmotor 1,5 kW, 400 V Stern, 3,4 A. Je Wicklung 5 Ω, also 10 Ω zwischen zwei Klemmen.',w:186,t:['U','V','W','PE'],fix:1}
+ M1:{n:'Bandmotor',d:'Asynchronmotor 1,5 kW, 400 V Stern, 3,4 A. Je Wicklung 5 Ω, also 10 Ω zwischen zwei Klemmen. Beim Anlauf und wenn er blockiert, zieht er etwa das Sechsfache, rund 20 A.',w:186,t:['U','V','W','PE'],fix:1}
 };
 // Schrankaufbau: Reihen von oben nach unten, die letzte liegt draußen an der Maschine
 function place(D,rows){const RY={},DUCT=[[10,58]],n=rows.length,four=n>3;let y=84;
@@ -54,9 +54,9 @@ const PLANTS={band:{name:'Förderband',DEV,WIRES,cab:bandCab,nI:5,nQ:3,K:['K1'],
  plc(P,dt){
   P.M=(P.I[1]||P.M)&&P.I[0]&&P.I[4]?1:0;P.Q[0]=P.M&&P.I[2]?1:0;P.Q[1]=P.M;
   P.tf=P.Q[0]&&!P.I[3]?P.tf+dt:0;P.Q[2]=!P.I[4]||P.tf>1?1:0},
- mech(dt,act){S.run=act===3&&S.k1?1:0;
+ mech(dt){runMotor(dt);
   if(S.lift>0){S.lift+=dt;S.beam=0;if(S.lift>1.4){S.lift=0;S.box=0;S.count++}}
-  else{if(S.run)S.box=Math.min(100,S.box+dt*17);S.beam=S.box>=96?1:0;if(S.beam){S.wait+=dt;if(S.wait>1.5){S.wait=0;S.lift=.01}}}
+  else{if(S.run)S.box=Math.min(100,S.box+dt*17*S.n);S.beam=S.box>=96?1:0;if(S.beam){S.wait+=dt;if(S.wait>1.5){S.wait=0;S.lift=.01}}}
   if(S.run&&S.plc.I[3]&&S.p1>20&&S.p2<5)S.okRun+=dt}
 }};
 let PL,NODES,NI,N;
@@ -64,9 +64,27 @@ function usePlant(id){PL=PLANTS[id];({DEV,WIRES}=PL);NODES=[];for(const k in DEV
  NODES.push('M1:*');NI=Object.fromEntries(NODES.map((n,i)=>[n,i]));N=NODES.length;Vac=Vdc=null}
 
 // Fehler: t = Ziel (Bauteil oder Ader 'a|b'), k = Art
-const fresh=()=>({q0:1,q1:1,f1:1,f2:1,k1:0,s0:0,s1:0,s2:0,heat:0,k2:0,s3:0,pos:0,fork:0,go:0,plc:{on:0,I:Array(PL.nI).fill(0),Q:Array(PL.nQ).fill(0),M:0,M2:0,tf:0},psu:0,run:0,hum:0,single:0,box:0,wait:0,lift:0,count:0,okRun:0,t:0,fault:null,...PL.init?.()});
+const fresh=()=>({q0:1,q1:1,f1:1,f2:1,k1:0,s0:0,s1:0,s2:0,heat:0,k2:0,s3:0,pos:0,fork:0,go:0,plc:{on:0,I:Array(PL.nI).fill(0),Q:Array(PL.nQ).fill(0),M:0,M2:0,tf:0},psu:0,run:0,hum:0,n:0,asym:0,dir:0,on:0,im:[0,0,0],box:0,wait:0,lift:0,count:0,okRun:0,t:0,fault:null,...PL.init?.()});
 const F=(t,k)=>S.fault&&S.fault.t===t&&(!k||S.fault.k===k);
 let S,Vac,Vdc;usePlant('band');S=fresh();
+
+// ---- Motor ----
+// w: Wicklungen, z: Impedanz bei Nennlast, r: Kupferwiderstand, un: Nennspannung je Wicklung, br: Wicklung beim Fehler "open", za: Impedanz bei Schieflast im Lauf
+const STAR={w:['U','V','W'].map(p=>['M1:'+p,'M1:*']),z:[54,41],r:5,un:231,br:2,za:.5,off:8},motor=()=>PL.motor||STAR;
+// Stillstand: sechsfacher Strom. Erst nahe der Nenndrehzahl sinkt er auf den Nennwert.
+const zf=()=>S.asym&&S.n>.5?motor().za:1/6+5/6*S.n**6;
+// Zerlegt die Wicklungsspannungen in mitlaufendes (p) und gegenlaufendes Drehfeld (m). Drehmoment ~ p² − m².
+function runMotor(dt,held){
+ const M=motor(),V=M.w.map(([a,b],i)=>i===M.br&&F('M1','open')?[0,0]:[Vac[NI[a]][0]-Vac[NI[b]][0],Vac[NI[a]][1]-Vac[NI[b]][1]]);
+ const seq=s=>{let x=0,y=0;V.forEach(([u,v],i)=>{const c=Math.cos(i*2*Math.PI/3),d=s*Math.sin(i*2*Math.PI/3);x+=u*c-v*d;y+=u*d+v*c});return Math.hypot(x,y)/3/M.un};
+ const p=seq(1),m=seq(-1),T=p*p-m*m,on=Math.max(p,m)>.1,turn=on&&Math.abs(T)>.1,z=Math.hypot(...M.z)*zf();
+ S.im=V.map(v=>Math.hypot(...v)/z);
+ if(turn&&Math.sign(T)!==S.dir){S.dir=Math.sign(T);S.n=0}
+ S.asym=on&&Math.min(p,m)>.25*Math.max(p,m)?1:0;
+ // Ein laufender Motor dreht auch mit pulsierendem Feld weiter, ein stehender läuft damit nicht an
+ const to=held||!on?0:S.asym?(turn||S.n>.5?.8:0):Math.abs(T)<.5?.95:1,k=held?20:!on?M.off:turn?5*Math.abs(T):1;
+ S.n+=(to-S.n)*Math.min(1,k*dt);if(Math.abs(to-S.n)<.02)S.n=to;
+ S.hum=on&&!turn&&S.n<=.5?1:0;S.run=on&&!S.hum&&!held?1:0;S.on=on?1:0}
 
 function branches(ac){
  const L=[],R=(a,b,r,x=0)=>{const d=r*r+x*x;L.push([a,b,r/d,-x/d])};
@@ -82,9 +100,7 @@ function branches(ac){
  if(!F('P1'))R('P1:1','P1:2',500);R('P2:1','P2:2',500);
  R('A1:L+','A1:M',150);for(let i=0;i<PL.nI;i++)R('A1:I0.'+i,'A1:M',5000);
  for(let i=0;i<PL.nQ;i++)if(S.plc.on&&S.plc.Q[i]&&!(i===0&&F('A1')))R('A1:2L+','A1:Q0.'+i,.1);
- const z=S.block?.4:S.single?.5:1;
- if(PL.motor)PL.motor(R,ac);
- else for(const p of 'UVW')if(!(p==='W'&&F('M1','open')))ac?R('M1:'+p,'M1:*',54*z,41*z):R('M1:'+p,'M1:*',5);
+ const z=zf(),m=motor();m.w.forEach(([a,b],i)=>{if(!(i===m.br&&F('M1','open')))ac?R(a,b,m.z[0]*z,m.z[1]*z):R(a,b,m.r)});
  if(F('M1','earth'))R('M1:U','M1:PE',1.5);
  ac?R('T1:L','T1:N',1000):R('T1:L','T1:N',4e5);
  if(!S.psu)R('T1:+','T1:-',1e4);
@@ -137,13 +153,11 @@ function tick(dt){
  for(const d of PL.K){const q=d.toLowerCase(),uc=uDC(d+':A1',d+':A2'),k=F(d,'weld')&&S[q]?1:F(d,'coil')?0:S[q]?uc>10?1:0:uc>17?1:0;
   if(k!==S[q]){S[q]=k;ev.push('clack')}}
  S.psu=psu;
- // Motor
- const im=PL.im?PL.im():['U','V','W'].map(p=>p==='W'&&F('M1','open')?0:uAC('M1:'+p,'M1:*')/(67.8*(S.block?.4:S.single?.5:1)));
- S.im=im;const act=im.filter(i=>i>1).length;
- S.single=act===2?1:0;S.hum=act===2?1:0;
+ // Motorschutz
  const iq=Math.max(...WIRES.slice(3,6).map(w=>iW(w)));
- if(S.q1){const In=PL.In||4;if(iq>(PL.Im||40)){S.q1=0;S.trip=PL.Im?'zu hoher Strom':'Kurzschluss';ev.push('trip')}
-  else if(iq>In){S.heat+=dt*Math.max(1,iq/In/1.5);if(S.heat>12){S.q1=0;S.trip='Überlast';ev.push('trip')}}else S.heat=Math.max(0,S.heat-dt)}else S.heat=0;
+ // Thermisch: blockierter Motor etwa 10 s wie in echt, leichte Überlast im Zeitraffer. Magnetisch: 13-facher Einstellwert.
+ if(S.q1){const In=PL.In||4;if(iq>In*11.7){S.q1=0;S.trip='Kurzschluss';ev.push('trip')}
+  else if(iq>In){S.heat+=dt*Math.max(.8,iq/In/5);if(S.heat>10){S.q1=0;S.trip='Überlast';ev.push('trip')}}else S.heat=Math.max(0,S.heat-dt)}else S.heat=0;
  // SPS
  const P=S.plc;P.on=uDC('A1:L+','A1:M')>19?1:0;
  for(let i=0;i<PL.nI;i++)P.I[i]=P.on&&uDC('A1:I0.'+i,'A1:M')>11?1:0;
@@ -151,6 +165,6 @@ function tick(dt){
  else if(P.on)PL.plc(P,dt);
  else{P.M=P.M2=0;P.Q=P.Q.map(()=>0);P.tf=P.T=0}
  S.p1=Math.max(0,uDC('P1:1','P1:2'))*(F('P1')?0:1);S.p2=Math.max(0,uDC('P2:1','P2:2'));
- PL.mech(dt,act);
+ PL.mech(dt);
  return ev;
 }

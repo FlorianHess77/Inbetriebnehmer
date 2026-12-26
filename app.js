@@ -340,7 +340,7 @@ $('prog').addEventListener('change',e=>{const a=e.target.dataset.add;if(a&&e.tar
 // ---------- Start ----------
 const hot=window.claude?.hot;
 function start(d){d=d||{};save();muteUI();if(d.pt)PT=PROGS.find(p=>p.id===d.pt)||PT;cs=d.cs??(Object.keys(sv.jobs).length?-1:0);const jj=JOBS.some(j=>j.id===d.job)?d.job:'tour';load(jj);law(d.law||'ohm');
- if(d.S&&d.job===jj){S=d.S;({score,used,loto,repaired,closed,logPen,probes,mode,tab,notes=[]}=d.g);noteUI();if(job.f)$('hints').innerHTML='';job.h.slice(0,used).forEach(t=>{const p=document.createElement('p');p.textContent=t;$('hints').append(p)});if(closed)$('done').textContent='Nächster Auftrag';$('hint').disabled=used>=job.h.length;view();lotoUI();info()}
+ if(d.S&&d.job===jj){S={...fresh(),...d.S};({score,used,loto,repaired,closed,logPen,probes,mode,tab,notes=[]}=d.g);noteUI();if(job.f)$('hints').innerHTML='';job.h.slice(0,used).forEach(t=>{const p=document.createElement('p');p.textContent=t;$('hints').append(p)});if(closed)$('done').textContent='Nächster Auftrag';$('hint').disabled=used>=job.h.length;view();lotoUI();info()}
  go(d.m||'jobs');requestAnimationFrame(frame)}
 hot?.snapshot?.(()=>({job:job.id,law:L.id,m:area,pt:PT.id,cs,S:area==='jobs'?S:jobS,g:{score,used,loto,repaired,closed,logPen,probes,mode,tab,notes}}));
 hot?.ready?hot.ready(start):start(hot?.data);

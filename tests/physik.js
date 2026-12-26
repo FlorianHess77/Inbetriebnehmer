@@ -1,0 +1,69 @@
+const fs=require('fs'),R=__dirname+'/../';
+const src=['sim','tor','pumpe','data'].map(f=>fs.readFileSync(R+f+'.js','utf8')).join('\n');
+const X=new Function('de','$',src+';return{P:PLANTS,JOBS,LAWS,use:usePlant,new:()=>S=fresh(),S:()=>S,tick,uAC,uDC,iW,ohm,solveAll,branches,NI:()=>NI,V:()=>[Vac,Vdc],W:()=>WIRES,pr:p=>probes=p,mains,earth,no:()=>NODES}')((v,d)=>d==null?String(v):v.toFixed(d),()=>null);
+let bad=0,n=0;const ok=(t,v,x='')=>{n++;if(!v)bad++;if(!v||process.argv[2])console.log((v?'ok   ':'FAIL ')+t+' '+x)},near=(t,a,b,tol=.03)=>ok(t,Math.abs(a-b)<=Math.abs(b)*tol+1e-9,`ist ${(+a).toPrecision(5)} soll ${(+b).toPrecision(5)}`);
+const run=t=>{for(let i=0;i<t*10-1e-6;i++)X.tick(.1)},load=(pl,f)=>{X.use(pl);X.new();X.S().fault=f?{...f}:null;X.pr([null,null]);run(.6)},press=(k,t=.4)=>{X.S()[k]=1;run(t);X.S()[k]=0;run(.1)};
+const w=(a,b)=>X.W().find(q=>q.a===a&&q.b===b),I=(a,b)=>X.iW(w(a,b));
+// 1 Knotensumme und Leistungsbilanz
+function kcl(tag){X.solveAll();const NI=X.NI(),N=X.no().length,S=X.S();for(const ac of [1,0]){const V=X.V()[ac?0:1],sum=V.map(v=>[v[0]*1e-11,v[1]*1e-11]);let Pd=0,Ps=0,mx=0;
+ for(const [a,b,g,h] of X.branches(ac)){const i=NI[a],j=NI[b],u=V[i][0]-V[j][0],v=V[i][1]-V[j][1],x=g*u-h*v,y=g*v+h*u;sum[i][0]+=x;sum[i][1]+=y;sum[j][0]-=x;sum[j][1]-=y;Pd+=g*(u*u+v*v);mx=Math.max(mx,Math.hypot(x,y))}
+ for(const [a,b,g,x,y] of [...X.mains(ac),...X.earth,...(!ac&&S.psu?[['T1:+','T1:-',20,480,0]]:[])]){const i=NI[a],j=b==null?null:NI[b],u=V[i][0]-(j==null?0:V[j][0]),v=V[i][1]-(j==null?0:V[j][1]);sum[i][0]+=g*u-x;sum[i][1]+=g*v-y;if(j!=null){sum[j][0]-=g*u-x;sum[j][1]-=g*v-y}Pd+=g*(u*u+v*v);Ps+=u*x+v*y}
+ const r=Math.max(...sum.map(s=>Math.hypot(...s)));ok(tag+' Σ I=0 '+(ac?'AC':'DC'),r<1e-5*Math.max(1,mx),r.toExponential(1));ok(tag+' Leistungsbilanz',Math.abs(Pd-Ps)<=1e-6*Math.max(1,Ps)+1e-6,Pd.toFixed(3)+'/'+Ps.toFixed(3))}}
+for(const j of X.JOBS){load(j.pl,j.f);kcl(j.id+' Ruhe');for(const k of j.pl==='tor'?['s1','s3']:['s1']){press(k);kcl(j.id+' '+k);for(let q=0;q<4;q++){run(1.5);const S=X.S();kcl(j.id+' '+k+q);if(j.pl==='tor')ok(j.id+' Verriegelung',!(S.k1&&S.k2));if(j.pl==='pumpe')ok(j.id+' Verriegelung',!(S.k2&&S.k3))}}
+ X.S().q0=0;run(.6);X.solveAll();const c=j.pl==='band'?['Q0:2','Q0:4','Q0:6','M1:U','M1:V','M1:W','T1:L']:j.pl==='tor'?['Q0:2','Q0:4','Q0:6','M1:U','M1:V','M1:W','T1:L']:['Q0:2','Q0:4','Q0:6','M1:U1','M1:V2','M1:W1','T1:L'];ok(j.id+' freigeschaltet spannungsfrei',c.every(a=>X.uAC(a,'X0:PE')<.5)&&Math.abs(X.uDC('X1:24V','X1:0V'))<.1);near(j.id+' Netz bleibt an',X.uAC('X0:L1','X0:L2'),400,.01)}
+// 2 Handrechnung
+const r3=Math.sqrt(3);
+load('band');near('L-L',X.uAC('X0:L1','X0:L2'),400);near('L-N',X.uAC('X0:L2','X0:N'),230.9,.01);near('24 V',X.uDC('X1:24V','X1:0V'),24,.01);near('PELV geerdet',X.uDC('X1:0V','X0:PE')+1,1,.01);
+X.S().s1=1;X.tick(.1);let pk=0;for(let i=0;i<8;i++){X.tick(.1);pk=Math.max(pk,I('K1:2','M1:U'))}X.S().s1=0;run(3);near('Band Anlaufstrom 6×',pk,6*3.4,.05);near('Band Nennstrom',I('K1:4','M1:V'),3.4,.02);near('P aus √3·U·I·cosφ (1,5 kW / 80 %)',r3*400*3.4*.8,1885,.01);
+near('Spulenstrom K1',I('A1:Q0.0','K1:A1'),24/96,.02);near('Lampenstrom',I('A1:Q0.1','P1:1'),24/500,.02);near('SPS-Eingang',I('S0:12','A1:I0.0'),24/5000,.02);near('Außenleiter am Motor',X.uAC('M1:U','M1:V'),400,.02);
+X.S().q0=0;X.S().k1=0;run(.6);near('Spule Ω',X.ohm('K1:A1','K1:A2'),96,.01);near('U-V Ω',X.ohm('M1:U','M1:V'),10,.01);near('Lampe Ω',X.ohm('P1:1','P1:2'),500,.01);near('Sicherung Ω',X.ohm('F2:1','F2:2')+1,1.05,.01);ok('Motor gegen PE OL',X.ohm('M1:U','M1:PE')>2e7);ok('Ω an Netz gesperrt',X.ohm('X0:L1','X0:L2')==='live');
+load('tor');press('s1');run(1.5);near('Bremse Strom',I('K1:14','Y1:1'),1,.03);const u1=X.V()[0].map(v=>[...v]);ok('Tor auf: Rechtsfeld',X.S().dir===1);near('K1 L1→U',X.uAC('Q1:2','M1:U')+1,1,.2);run(14);press('s3');run(1);ok('Tor zu: Linksfeld',X.S().dir===-1);near('K2 L1→W',X.uAC('Q1:2','M1:W'),.09*3.4,.05);near('Strom in Fahrt',I('K1:2','M1:U'),3.4,.02);
+load('pumpe');X.S().s1=1;pk=0;for(let i=0;i<10;i++){X.tick(.1);pk=Math.max(pk,I('K1:2','M1:U1'))}X.S().s1=0;near('Pumpe Anlauf Stern',pk,231/(85/6),.05);run(1.3);near('Wicklung im Stern 231 V',X.uAC('M1:U1','M1:U2'),231,.02);run(4);near('Dreieck Leiterstrom',I('Q0:2','Q1:1'),r3*400/85,.03);near('Dreieck Strangstrom',I('K3:2','M1:W2'),400/85,.03);near('Wicklung im Dreieck',X.uAC('M1:U1','M1:U2'),400,.02);near('P 4 kW / 87 %',r3*400*8.15*.8,4000/.87,.03);
+for(const lv of [10,25,50,100]){load('pumpe');X.S().lv=lv;const s=X.S();X.tick(1e-6);X.solveAll();near('4–20 mA bei '+lv+' %',I('B1:-','A1:AI0')*1e3,4+.16*lv,.02);near('AI0 V',X.uDC('A1:AI0','X1:0V'),(4+.16*lv)*.25,.02)}
+load('pumpe');X.S().q0=0;run(.5);near('Wicklung 4 Ω',X.ohm('M1:V1','M1:V2'),4,.01);
+// 3 Aussagen in den Aufträgen
+const J=id=>{const j=X.JOBS.find(j=>j.id===id);load(j.pl,j.f)},A=(a,b='X1:0V')=>{X.pr([a,b]);X.solveAll();return X.uDC(a,b)},E=(a,b)=>{X.pr([a,b]);X.solveAll();return X.uAC(a,b)},off=()=>{X.pr([null,null]);X.S().q0=0;run(.6)},tripT=max=>{for(let i=0;i<max*10;i++){X.tick(.1);if(!X.S().q1)return i/10}return 99},hold=(k,t)=>{X.S()[k]=1;run(t)};
+J('j1');hold('s1',.4);near('j1 Taster',A('S1:14'),24,.02);near('j1 Eingang',A('A1:I0.1')+1,1,.01);
+J('j2');near('j2 230 V',E('T1:L','T1:N'),231,.02);near('j2 0 V',A('T1:+','T1:-')+1,1);
+J('j4');press('s1');near('j4 24 V',A('P1:1','P1:2'),24,.02);off();ok('j4 OL',X.ohm('P1:1','P1:2')>2e7);
+J('j5');press('s1');near('j5 24 V',A('K1:A1','K1:A2'),24,.02);off();ok('j5 OL',X.ohm('K1:A1','K1:A2')>2e7);
+J('j6');press('s1');near('j6 A1',A('K1:A1'),24,.02);near('j6 A2',A('K1:A2'),24,.02);near('j6 über Spule',A('K1:A1','K1:A2')+1,1);
+J('j7');press('s1');run(2);near('j7 13',A('K1:13'),24,.02);near('j7 14',A('K1:14')+1,1);ok('j7 Rot',X.S().p2>20&&X.S().run);
+J('j9');press('s1');near('j9 2L+',A('A1:2L+'),24,.02);near('j9 Q0.0',A('A1:Q0.0')+1,1);
+for(const id of ['j10','j11','j15']){J(id);press('s1');ok(id+' brummt',X.S().hum===1&&!X.S().run);const t=tripT(20);ok(id+' löst nach ~10 s',t>6&&t<13,t+' s')}
+J('j10');press('s1');ok('j10 Kontakt 3/4',E('K1:3','K1:4')>100&&E('K1:1','K1:2')<1,E('K1:3','K1:4').toFixed(0)+' V');near('j10 Strom zwei Leiter',I('K1:2','M1:U'),400/(2*67.8/6),.05);
+J('j11');off();near('j11 U-V',X.ohm('M1:U','M1:V'),10,.01);ok('j11 V-W OL',X.ohm('M1:V','M1:W')>2e7);
+J('j12');X.S().s1=1;let t=tripT(3);ok('j12 sofort Kurzschluss',t<1&&X.S().trip==='Kurzschluss',t+' '+X.S().trip);X.S().s1=0;off();ok('j12 Schluss',X.ohm('M1:U','M1:PE')<3);
+J('j13');ok('j13 Sicherung',!X.S().f2);off();near('j13 B1',X.ohm('B1:+','B1:-'),.2,.2);
+J('j14');near('j14 Leerlauf 2L+',A('S2:12'),24,.02);press('s1');run(1);near('j14 rund 11 V',A('K1:A1','K1:A2'),11.5,.08);
+J('h1');run(.1);hold('s1',.4);X.S().s1=0;run(8);hold('s3',.4);near('h1',A('S3:14'),24,.02);near('h1 E',A('A1:I0.2')+1,1);
+J('h4');press('s1');near('h4 über Öffner',A('K2:21','K2:22'),24,.05);near('h4 Spule',A('K1:A1','K1:A2')+1,1);
+J('h5');press('s1');near('h5 24 V',A('Y1:1','Y1:2'),24,.03);near('h5 blockiert 6×',I('K1:2','M1:U'),20.4,.05);t=tripT(20);ok('h5 löst aus',t>6&&t<13,t);off();near('h5 5 kΩ',X.ohm('Y1:1','Y1:2'),5000,.02);
+J('h6');press('s1');near('h6 beide 24',A('Y1:2'),24,.03);near('h6 Spule 0',A('Y1:1','Y1:2')+1,1);
+J('h7');press('s1');run(9);near('h7 B1:12',A('B1:12'),24,.02);ok('h7 Anschlag',X.S().block===1);
+J('h8');press('s1');near('h8 400 V',E('K1:2','M1:U'),400,.05);near('h8 V-Ader 0 V',E('K1:4','M1:V')+1,1.4,.4);ok('h8 fährt runter',X.S().pos<0);
+J('h9');press('s1');run(1);press('s0');run(.5);near('h9 Spule 0 V',A('K1:A1','K1:A2')+1,1);ok('h9 läuft weiter',X.S().run===1);X.S().s2=1;run(.5);ok('h9 Not-Halt hilft nicht',X.S().run===1);X.S().q0=0;run(.5);ok('h9 Hauptschalter hilft',!X.S().run);
+J('h10');press('s1');ok('h10 Sicherung',!X.S().f2);off();near('h10 Bremse',X.ohm('Y1:1','Y1:2'),.5,.05);
+J('h11');press('s1');run(14);press('s3');ok('h11 brummt',X.S().hum===1);t=tripT(20);ok('h11 löst aus',t>6&&t<13,t);
+J('h12');press('s1');near('h12 5,5 V',A('Y1:1','Y1:2'),24*24/104,.04);
+J('w1');near('w1 0 mA',I('B1:-','A1:AI0')+1,1);ok('w1 Rot',X.S().p2>20);
+J('w3');near('w3 8 mA',I('B1:-','A1:AI0')*1e3,8,.02);J('w4');near('w4 20 mA',I('B1:-','A1:AI0')*1e3,20,.02);
+J('w5');press('s1');run(4);near('w5 24 V',A('K3:A1','K3:A2'),24,.02);
+J('w6');press('s1');run(1);near('w6 24 V',A('K2:A1','K2:A2'),24,.02);X.pr([null,null]);pk=0;for(let i=0;i<40;i++){X.tick(.1);pk=Math.max(pk,I('Q0:2','Q1:1'))}near('w6 über 45 A',pk,46.5,.03);ok('w6 Motorschutz hält',X.S().q1===1&&X.S().run);run(15);ok('w6 Behälter füllt',X.S().q1===1&&X.S().okRun>=3);
+J('w7');press('s1');run(4);near('w7 Öffner',A('K2:21','K2:22'),24,.05);
+J('w8');press('s1');run(4);near('w8 13 V',A('K3:A1','K3:A2'),24*96/176,.03);near('w8 K2:22',A('K2:22'),24,.02);
+J('w9');press('s1');run(5);ok('w9 rau',X.S().run&&X.S().asym);ok('w9 Kontakt',E('K3:3','K3:4')>100,E('K3:3','K3:4').toFixed(0));X.pr([null,null]);t=tripT(25);ok('w9 löst aus',t<16,t+' lv'+X.S().lv.toFixed(0));
+J('w10');press('s1');run(5);near('w10 U-Wicklung 0 V',E('M1:U1','M1:U2')+1,1.4,.5);near('w10 V-Wicklung',E('M1:V1','M1:V2'),400,.03);near('w10 K3:2–W2',E('K3:2','M1:W2'),400,.03);X.pr([null,null]);t=tripT(25);ok('w10 löst aus',t<16,t+' lv'+X.S().lv.toFixed(0));
+J('w11');press('s1');run(5);while(X.S().plc.M2)X.tick(.1);run(5);ok('w11 Rot, Motor steht',X.S().p2>20&&!X.S().run);near('w11 400 V am Motor',E('M1:U1','M1:V1'),400,.02);near('w11 Spule',A('K1:A1','K1:A2')+1,1);
+J('w12');press('s1');run(1);ok('w12 brummt',X.S().hum===1);near('w12 Stern Reihe',I('K1:2','M1:U1'),400/(2*85/6),.05);run(4);ok('w12 rumpelt',X.S().run&&X.S().asym);t=tripT(25);ok('w12 löst aus',t<16,t);off();ok('w12 OL',X.ohm('M1:V1','M1:V2')>2e7);near('w12 U',X.ohm('M1:U1','M1:U2'),4,.01);
+// 4 Gesetze: zweiter Rechenweg in SI, wo möglich durch numerische Integration
+const c0=299792458,mu=4e-7*Math.PI,ep=1/(mu*c0*c0),int=(f,a,b,n=20000)=>{let s=0,h=(b-a)/n;for(let i=0;i<n;i++)s+=f(a+(i+.5)*h)*h;return s};
+const ode=(f,t,n=20000)=>{let y=0,h=t/n;for(let i=0;i<n;i++){const k=f(y),q=f(y+h*k/2);y+=h*q}return y};
+const L2={ohm:v=>v[0]/v[1]*1e3,power:v=>v[0]*(v[0]/v[1]),joule:v=>int(()=>v[0]**2*v[1],0,v[2],10),arbeit:v=>v[0]*v[1]*3600/3.6e6,knoten:v=>v[0]/(1/(1/v[1]+1/v[2]))*1e3,masche:v=>v[0]-(v[1]+v[2]),reihe:v=>v[0]+v[1]+v[2],parallel:v=>1/(1/v[0]+1/v[1]),teiler:v=>v[0]-v[0]/(v[1]+v[2])*v[1],leitung:v=>v[2]*(1.78e-8*2*v[0]/(v[1]*1e-6)),temp:v=>v[0]+v[0]*3.9e-3*(v[1]-20),innen:v=>v[0]-v[1]*v[0]/(v[1]+v[2]),
+bruecke:v=>{let a=0,b=1e6;for(let i=0;i<80;i++){const m=(a+b)/2;(v[1]/(v[0]+v[1])>m/(v[2]+m))?a=m:b=m}return a},thev:v=>v[0]*v[2]/(v[1]+v[2])/(v[0]/v[1]),ueber:v=>{const g=1/v[2],u=(v[0]*g+v[1]*g)/(3*g);return u*g*1e3},elys:v=>v[0]*v[1]*60/(2*1.602177e-19)/6.02214e23*63.546,coul:v=>v[0]*v[1]*1e-12*mu*c0*c0/(4*Math.PI)/v[2]**2,gauss:v=>v[0]*1e-9/ep/(4*Math.PI*v[1]**2),cap:v=>ep*v[0]*(v[1]/1e4)/(v[2]/1e3)*1e12,capw:v=>int(q=>q/(v[0]*1e-6),0,v[0]*1e-6*v[1]),rc:v=>ode(u=>(24-u)/(v[0]*1e3*v[1]*1e-6),v[2]),ampere:v=>mu*v[0]*v[1]/(v[2]*.01)*1e3,biot:v=>mu*v[0]/(4*Math.PI)*int(th=>Math.cos(th),-Math.PI/2,Math.PI/2)/(v[1]*.01)*1e6,lorentz:v=>v[0]*v[1]*v[2]*.01,ind:v=>v[0]*v[1]*1e-3/(v[2]*1e-3),rl:v=>ode(i=>(24-v[1]*i)/v[0],v[2]*1e-3)*1e3,trafo:v=>v[0]/(v[1]/v[2]),eff:v=>v[0]/Math.sqrt(int(x=>Math.sin(x)**2,0,2*Math.PI)/(2*Math.PI)),xl:v=>2*Math.PI*v[0]*v[1]*1e-3,xc:v=>1/(2*Math.PI*v[0]*v[1]*1e-6),rlc:v=>Math.sqrt(v[0]**2+(v[1]-v[2])**2),reso:v=>{const L=v[0]*1e-3,C=v[1]*1e-6;let a=1e-3,b=1e7;for(let i=0;i<200;i++){const m=Math.sqrt(a*b);(m*L<1/(m*C))?a=m:b=m}return a/(2*Math.PI)},
+cos:v=>{const f=Math.acos(v[2]);return int(x=>2*v[0]*v[1]*Math.sin(x)*Math.sin(x-f),0,2*Math.PI)/(2*Math.PI)},dreh:v=>{const f=Math.acos(v[2]),u=v[0]/r3;return int(x=>[0,1,2].reduce((s,k)=>s+2*u*v[1]*Math.sin(x-k*2*Math.PI/3)*Math.sin(x-k*2*Math.PI/3-f),0),0,2*Math.PI)/(2*Math.PI)},asm:v=>v[0]/v[1]*60*(1-v[2]/100),sd:v=>v[0]/r3/v[1],led:v=>(v[0]-v[1])/(v[2]*1e-3),diode:v=>v[1]*1e-12*(Math.exp(v[0]*1.602177e-19/(1.380649e-23*300))-1)*1e3,zener:v=>((v[0]-v[1])/v[2]-v[3]*1e-3)*1e3,trans:v=>v[2]*v[0]/v[1],gleich:v=>int(x=>Math.abs(Math.SQRT2*v[0]*Math.sin(x)),0,Math.PI)/Math.PI-2*v[1],schleife:v=>230/v[0],koerper:v=>v[0]/v[1]*1e3,maxwell:v=>c0/Math.sqrt(v[0])/1e3};
+for(const l of X.LAWS){ok('Gesetz abgedeckt '+l.id,!!L2[l.id]);for(let q=0;q<25;q++){const v=l.v.map(x=>q?x[2]+Math.round(Math.random()*(x[3]-x[2])/x[5])*x[5]:x[4]);near('Gesetz '+l.id+' '+v,l.o[0][3](...v),L2[l.id](v),l.id==='diode'?.02:.002)}
+ ok('Gesetz-Verweis',X.JOBS.every(j=>X.LAWS.some(k=>k.id===j.law)))}
+const o2=(id,i,...v)=>X.LAWS.find(l=>l.id===id).o[i][3](...v);
+near('I₂',o2('power',1,230,53),230/53);near('Kosten',o2('arbeit',1,1500,8,35),4.2);near('Pmax bei R=Ri',o2('innen',1,12,.5,.5),72);near('Fluss',o2('gauss',1,10,.3),1129.4,.001);near('mC',o2('capw',1,1000,560),560);near('τ',o2('rc',1,10,100),1);near('mJ',o2('rl',1,1,96),31.25,.001);near('T',o2('eff',1,230,50),20);near('S',o2('cos',1,230,10,.8),2300);near('Q',o2('cos',2,230,10,.8),1380);near('Strang',o2('dreh',1,400,3.4,.8),230.94);near('IΔ=3·IY',o2('sd',1,400,60)/o2('sd',0,400,60),3,1e-6);near('P Led',o2('led',1,24,2,10),220);near('P Z',o2('zener',1,24,12,200,5),660);near('RB',o2('trans',1,250,100,3,24),23.3/7.5e-3);near('û',o2('gleich',1,24,.7),32.54,.001);near('Ia',o2('schleife',1,.8,16),80);near('E',o2('cap',1,2,200,.5),200);near('H',o2('ampere',1,500,2,20),5000);near('U1',o2('teiler',1,24,80,95),24*80/175);near('Ik',o2('thev',2,24,100,100),240);near('ueber',o2('ueber',1,24,12,100)+o2('ueber',2,24,12,100),o2('ueber',0,24,12,100));near('R Leitung',o2('leitung',1,40,1.5,16),.9493,.001);near('I RLC',o2('rlc',1,54,41,0),3.39,.01);near('Pj',o2('joule',1,16,.5,10),128);near('I 24V',o2('reihe',1,100,220,330),36.92,.001);near('Kn',o2('knoten',1,24,120,60)+o2('knoten',2,24,120,60),600);
+console.log('Prüfungen',n,'Fehler',bad);process.exit(bad?1:0);

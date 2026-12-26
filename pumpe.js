@@ -4,7 +4,7 @@
  const D={
   X0:{n:'Einspeisung',d:DEV.X0.d,w:130,b:['L1','L2','L3','N','PE'],fix:0},
   Q0:{n:'Hauptschalter',d:DEV.Q0.d,w:112,t:['1','3','5'],b:['2','4','6'],fix:1},
-  Q1:{n:'Motorschutzschalter',d:'Eingestellt auf 8,5 A. Löst bei Überlast verzögert aus, ab etwa 22 A sofort (vereinfacht). Hilfskontakt 13/14 meldet an die SPS.',w:140,t:['1','3','5','13'],b:['2','4','6','14'],fix:1},
+  Q1:{n:'Motorschutzschalter',d:'Eingestellt auf 8,5 A. Löst bei Überlast verzögert aus, bei Kurzschluss ab etwa 110 A sofort. Leichte Überlast läuft im Spiel schneller ab als in echt. Hilfskontakt 13/14 meldet an die SPS.',w:140,t:['1','3','5','13'],b:['2','4','6','14'],fix:1},
   K1:{n:'Netzschütz',d:kt+'Legt die drei Leiter an U1, V1 und W1. 13/14 meldet an die SPS.',w:160,t:['A1','1','3','5','13'],b:['A2','2','4','6','14'],fix:1},
   K2:{ty:'K1',n:'Sternschütz',d:kt+'Verbindet beim Anlauf U2, V2 und W2 zum Sternpunkt. Der Öffner 21/22 verriegelt das Dreieckschütz.',w:160,t:['A1','1','3','5','21'],b:['A2','2','4','6','22'],fix:1},
   K3:{ty:'K1',n:'Dreieckschütz',d:kt+'Legt nach dem Anlauf 400 V an jede Wicklung. Der Öffner 21/22 verriegelt das Sternschütz, 13/14 meldet an die SPS.',w:180,t:['A1','1','3','5','13','21'],b:['A2','2','4','6','14','22'],fix:1},
@@ -13,7 +13,7 @@
   F2:{n:'Feinsicherung 24 V',d:DEV.F2.d,w:52,t:['1'],b:['2'],fix:1},
   X1:{n:'Verteilerklemmen 24 V / 0 V',d:DEV.X1.d,w:104,t:['24V'],b:['0V'],fix:0},
   A1:{n:'SPS',d:'Eingänge I: 24 V = Signal 1. AI0 misst den Strom vom Füllstandssensor über 250 Ω. Ausgänge Q schalten 24 V von Klemme 2L+ durch.',w:740,t:['L+','M','I0.0','I0.1','I0.2','I0.3','I0.4','I0.5','AI0'],b:['2L+','Q0.0','Q0.1','Q0.2','Q0.3','Q0.4'],fix:1},
-  M1:{ty:'M6',s:'Pumpenmotor',n:'Pumpenmotor',d:'Asynchronmotor 4 kW, 400 V Dreieck, 8,2 A. Sechs Klemmen, je Wicklung 4 Ω: U1–U2, V1–V2, W1–W2. Er läuft im Stern an, das drückt den Anlaufstrom auf ein Drittel.',w:270,t:['U1','V1','W1','W2','U2','V2','PE'],fix:1},
+  M1:{ty:'M6',s:'Pumpenmotor',n:'Pumpenmotor',d:'Asynchronmotor 4 kW, 400 V Dreieck, 8,2 A. Sechs Klemmen, je Wicklung 4 Ω: U1–U2, V1–V2, W1–W2. Direkt im Dreieck würde er beim Anlauf über 45 A ziehen, im Stern nur ein Drittel davon.',w:270,t:['U1','V1','W1','W2','U2','V2','PE'],fix:1},
   B1:{ty:'LT',n:'Füllstandssensor',d:'Zweileiter-Sensor 4–20 mA: leer 4 mA, voll 20 mA. Bei 50 % sind es 12 mA. 0 mA heißt Drahtbruch.',w:92,t:['+','-'],fix:1},
   B2:{ty:'FL',n:'Trockenlaufschutz',d:'Schwimmerschalter im Brunnen, Kontakt 13/14. Bei genug Wasser geschlossen. Fehlt das Signal, sperrt die SPS die Pumpe.',w:92,t:['13','14'],fix:1},
   P1:{s:'Automatik',n:'Meldeleuchte grün',d:'Leuchtet, wenn die Automatik an ist. 24 V, 500 Ω.',w:84,t:['1','2'],fix:1},
@@ -40,33 +40,28 @@
  const CT={'X1:24V':[40,40],'X1:0V':[40,600],'B1:+':[650,110],'B1:-':[650,175],'A1:AI0':[650,275],'A1:2L+':[760,275],'A1:L+':[860,275],'A1:M':[900,345],'K1:A1':[150,475],'K1:A2':[150,530],'K3:21':[300,385],'K3:22':[300,430],'K2:A1':[300,475],'K2:A2':[300,530],'K2:21':[450,385],'K2:22':[450,430],'K3:A1':[450,475],'K3:A2':[450,530],'P1:1':[600,430],'P1:2':[600,490],'P2:1':[750,430],'P2:2':[750,490]};
  [['S0',100,11],['S1',190,13],['B2',280,13],['K1',370,13],['K3',460,13],['Q1',550,13],['S2',760,11]].forEach(([k,X,t])=>{CT[k+':'+t]=[X,110];CT[k+':'+(t+1)]=[X,165]});
  [100,190,280,370,460,550].forEach((X,i)=>CT['A1:I0.'+i]=[X,275]);[150,300,450,600,750].forEach((X,i)=>CT['A1:Q0.'+i]=[X,345]);
- const mA=()=>F('B1','low')?8:F('B1','high')?20:4+.16*S.lv,WI=['U','V','W'].map(p=>['M1:'+p+'1','M1:'+p+'2']);
- // Motorwiderstand: im Stillstand klein (Anlaufstrom), bei Schieflast noch kleiner
- const zf=()=>(.3+.7*Math.min(1,S.n/.75))*(S.asym?.5:1);
+ const mA=()=>F('B1','low')?8:F('B1','high')?20:4+.16*S.lv;
 
  PLANTS.pumpe={
-  name:'Pumpstation',DEV:D,WIRES:mkWires(W),cab,nI:6,nQ:5,K:['K1','K2','K3'],PW,CT,In:9.5,Im:22,
+  name:'Pumpstation',DEV:D,WIRES:mkWires(W),cab,nI:6,nQ:5,K:['K1','K2','K3'],PW,CT,In:9.5,
+  motor:{w:['U','V','W'].map(p=>['M1:'+p+'1','M1:'+p+'2']),z:[68,51],r:4,un:400,br:1,za:.577,off:.5},
   retry:'den Behälter einmal vollpumpen zu lassen',ops:{s1:'Start'},
-  init:()=>({k3:0,lv:30,n:0,asym:0,over:0}),
+  init:()=>({k3:0,lv:30,over:0}),
   branches(R,sw){
    for(const [k,on] of [['K1',S.k1],['K2',S.k2],['K3',S.k3]]){
     for(const [a,b] of [['1','2'],['3','4'],['5','6']])sw(k,a,b,on&&!F(k,'main'+a));
     if(k!=='K2')sw(k,'13','14',on&&!F(k,'aux'));if(k!=='K1')sw(k,'21','22',!on&&!F(k,'nc'));if(!F(k,'coil'))R(k+':A1',k+':A2',96)}
    sw('B2','13','14',!F('B2'));R('A1:AI0','A1:M',250);if(!F('B1','open'))R('B1:+','B1:-',24e3/mA()-250)},
-  motor(R,ac){const z=zf();WI.forEach(([a,b],i)=>{if(!(i===1&&F('M1','open')))ac?R(a,b,68*z,51*z):R(a,b,4)})},
-  im:()=>WI.map(([a,b],i)=>i===1&&F('M1','open')?0:uAC(a,b)/(85*zf())),
   sensor(){S.b1on=Vdc&&!F('B1','open')&&uDC('B1:+','B1:-')>8?1:0},
   plc(P,dt){const I=P.I;P.mA=uDC('A1:AI0','A1:M')*4;P.L=Math.max(0,Math.min(100,(P.mA-4)/.16));P.wb=P.mA<3.6?1:0;
    P.M=(I[1]||P.M)&&I[0]&&I[2]&&I[5]&&!P.wb?1:0;
    P.M2=P.M&&(P.L<40||P.M2&&P.L<80)?1:0;P.ts=P.M2?(P.ts||0)+dt:0;
    const d=P.M2&&P.ts>=3.3;P.tf=!!P.Q[0]!==!!I[3]||P.Q[2]&&!I[4]?P.tf+dt:0;
    P.Q=[P.M2,P.M2&&P.ts<3?1:0,d?1:0,P.M,!I[5]||!I[2]||P.wb||P.tf>1?1:0]},
-  mech(dt){const m=Math.max(...S.im),lo=Math.min(...S.im),on=m>1;S.asym=on&&lo<.8*m?1:0;
-   const sym=on&&!S.asym,to=sym?(S.k3?1:.8):on&&S.n>.5?.7:0;S.n+=(to-S.n)*dt*(on?1.2:.35);
-   S.single=0;S.hum=S.asym&&S.n<.45?1:0;S.run=on&&!S.hum?1:0;
-   const q=S.n>.35?(S.n-.35)*17:0;S.lv=Math.max(10,Math.min(100,S.lv+(q-4)*dt));S.over=S.lv>=100&&q>4?1:0;
+  mech(dt){runMotor(dt);
+   const q=S.n>.35?(S.n-.35)*13:0;S.lv=Math.max(10,Math.min(100,S.lv+(q-4)*dt));S.over=S.lv>=100&&q>4?1:0;
    if(S.p2>5){S.go=0;S.okRun=0}
-   else if(S.run&&S.k3&&sym&&S.p1>20)S.go=1;
+   else if(S.run&&S.k3&&!S.asym&&S.p1>20)S.go=1;
    else if(S.go&&!S.k1&&!S.plc.Q[0]&&S.lv>70){if(S.go===1){S.go=2;S.count++}S.okRun+=dt*2}},
   // ---- Zeichnung ----
   io:['Stopp','Start','Wasser im Brunnen','Rückmeldung Netzschütz','Rückmeldung Dreieckschütz','Motorschutz'],qo:['Netzschütz','Sternschütz','Dreieckschütz','Grün','Rot'],
