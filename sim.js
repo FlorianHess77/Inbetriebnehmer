@@ -1,22 +1,30 @@
 // ---------- Schaltung: Klemmen, Adern, Bauteile. Alles wird per Knotenpotentialverfahren gerechnet ----------
 let DEV={
- X0:{n:'Einspeisung',d:'Netz 3/N/PE 400/230 V, 50 Hz. Steht auch bei ausgeschaltetem Hauptschalter unter Spannung.',x:70,r:1,w:130,b:['L1','L2','L3','N','PE'],fix:0},
- Q0:{n:'Hauptschalter',d:'Trennt die ganze Anlage dreipolig vom Netz. Abschließbar.',x:222,r:1,w:112,t:['1','3','5'],b:['2','4','6'],fix:1},
- Q1:{n:'Motorschutzschalter',d:'Eingestellt auf 3,6 A. Löst bei Überlast verzögert und bei Kurzschluss sofort aus. Hilfskontakt 13/14 meldet an die SPS.',x:356,r:1,w:140,t:['1','3','5','13'],b:['2','4','6','14'],fix:1},
- K1:{n:'Schütz Bandmotor',d:'Spule A1/A2: 24 V DC, 96 Ω. Zieht ab etwa 17 V an. Hauptkontakte 1/2, 3/4, 5/6, Hilfskontakt 13/14 als Rückmeldung.',x:518,r:1,w:160,t:['A1','1','3','5','13'],b:['A2','2','4','6','14'],fix:1},
- F1:{n:'Leitungsschutzschalter',d:'B6, schützt die Zuleitung zum Netzteil.',x:700,r:1,w:52,t:['1'],b:['2'],fix:1},
- T1:{n:'Netzteil 24 V DC',d:'Macht aus 230 V AC geregelte 24 V DC.',x:774,r:1,w:160,t:['L','N'],b:['+','-'],fix:1},
- F2:{n:'Feinsicherung 24 V',d:'4 A. Schützt den Steuerstromkreis. In Ordnung: unter 1 Ω.',x:70,r:2,w:52,t:['1'],b:['2'],fix:1},
- X1:{n:'Verteilerklemmen 24 V / 0 V',d:'Von hier geht die Steuerspannung zu allen Geräten.',x:146,r:2,w:104,t:['24V'],b:['0V'],fix:0},
- A1:{n:'SPS',d:'Eingänge I: 24 V = Signal 1. Ausgänge Q schalten 24 V von Klemme 2L+ durch.',x:276,r:2,w:658,t:['L+','M','I0.0','I0.1','I0.2','I0.3','I0.4'],b:['2L+','Q0.0','Q0.1','Q0.2'],fix:1},
- S2:{n:'Not-Halt',d:'Öffner 11/12. Trennt die Versorgung der SPS-Ausgänge. (Vereinfacht: In echten Anlagen sitzt hier ein zweikanaliges Sicherheitsrelais.)',x:62,r:3,w:92,t:['11','12'],fix:1},
- S0:{n:'Taster Stopp',d:'Öffner 11/12. In Ruhe geschlossen, damit ein Drahtbruch die Anlage stoppt.',x:172,r:3,w:92,t:['11','12'],fix:1},
- S1:{n:'Taster Start',d:'Schließer 13/14. In Ruhe offen.',x:282,r:3,w:92,t:['13','14'],fix:1},
- P1:{n:'Meldeleuchte grün',d:'Leuchtet, wenn die Anlage gestartet ist. 24 V, 500 Ω.',x:392,r:3,w:92,t:['1','2'],fix:1},
- P2:{n:'Meldeleuchte rot',d:'Leuchtet bei Störung. 24 V, 500 Ω.',x:502,r:3,w:92,t:['1','2'],fix:1},
- B1:{n:'Lichtschranke Bandende',d:'PNP, 24 V DC. Freier Lichtstrahl: Q führt 24 V. Kiste im Strahl oder Fehler: 0 V.',x:612,r:3,w:120,t:['+','-','Q'],fix:1},
- M1:{n:'Bandmotor',d:'Asynchronmotor 1,5 kW, 400 V Stern, 3,4 A. Je Wicklung 5 Ω, also 10 Ω zwischen zwei Klemmen.',x:752,r:3,w:186,t:['U','V','W','PE'],fix:1}
+ X0:{n:'Einspeisung',d:'Netz 3/N/PE 400/230 V, 50 Hz. Steht auch bei ausgeschaltetem Hauptschalter unter Spannung.',w:130,b:['L1','L2','L3','N','PE'],fix:0},
+ Q0:{n:'Hauptschalter',d:'Trennt die ganze Anlage dreipolig vom Netz. Abschließbar.',w:112,t:['1','3','5'],b:['2','4','6'],fix:1},
+ Q1:{n:'Motorschutzschalter',d:'Eingestellt auf 3,6 A. Löst bei Überlast verzögert und bei Kurzschluss sofort aus. Hilfskontakt 13/14 meldet an die SPS.',w:140,t:['1','3','5','13'],b:['2','4','6','14'],fix:1},
+ K1:{n:'Schütz Bandmotor',d:'Spule A1/A2: 24 V DC, 96 Ω. Zieht ab etwa 17 V an. Hauptkontakte 1/2, 3/4, 5/6, Hilfskontakt 13/14 als Rückmeldung.',w:160,t:['A1','1','3','5','13'],b:['A2','2','4','6','14'],fix:1},
+ F1:{n:'Leitungsschutzschalter',d:'B6, schützt die Zuleitung zum Netzteil.',w:52,t:['1'],b:['2'],fix:1},
+ T1:{n:'Netzteil 24 V DC',d:'Macht aus 230 V AC geregelte 24 V DC.',w:160,t:['L','N'],b:['+','-'],fix:1},
+ F2:{n:'Feinsicherung 24 V',d:'4 A. Schützt den Steuerstromkreis. In Ordnung: unter 1 Ω.',w:52,t:['1'],b:['2'],fix:1},
+ X1:{n:'Verteilerklemmen 24 V / 0 V',d:'Von hier geht die Steuerspannung zu allen Geräten.',w:104,t:['24V'],b:['0V'],fix:0},
+ A1:{n:'SPS',d:'Eingänge I: 24 V = Signal 1. Ausgänge Q schalten 24 V von Klemme 2L+ durch.',w:658,t:['L+','M','I0.0','I0.1','I0.2','I0.3','I0.4'],b:['2L+','Q0.0','Q0.1','Q0.2'],fix:1},
+ S2:{n:'Not-Halt',d:'Öffner 11/12. Trennt die Versorgung der SPS-Ausgänge. (Vereinfacht: In echten Anlagen sitzt hier ein zweikanaliges Sicherheitsrelais.)',w:92,t:['11','12'],fix:1},
+ S0:{n:'Taster Stopp',d:'Öffner 11/12. In Ruhe geschlossen, damit ein Drahtbruch die Anlage stoppt.',w:92,t:['11','12'],fix:1},
+ S1:{n:'Taster Start',d:'Schließer 13/14. In Ruhe offen.',w:92,t:['13','14'],fix:1},
+ P1:{n:'Meldeleuchte grün',d:'Leuchtet, wenn die Anlage gestartet ist. 24 V, 500 Ω.',w:92,t:['1','2'],fix:1},
+ P2:{n:'Meldeleuchte rot',d:'Leuchtet bei Störung. 24 V, 500 Ω.',w:92,t:['1','2'],fix:1},
+ B1:{n:'Lichtschranke Bandende',d:'PNP, 24 V DC. Freier Lichtstrahl: Q führt 24 V. Kiste im Strahl oder Fehler: 0 V.',w:120,t:['+','-','Q'],fix:1},
+ M1:{n:'Bandmotor',d:'Asynchronmotor 1,5 kW, 400 V Stern, 3,4 A. Je Wicklung 5 Ω, also 10 Ω zwischen zwei Klemmen.',w:186,t:['U','V','W','PE'],fix:1}
 };
+// Schrankaufbau: Reihen von oben nach unten, die letzte liegt draußen an der Maschine
+function place(D,rows){const RY={},DUCT=[[10,58]],n=rows.length,four=n>3;let y=84;
+ rows.forEach((ks,i)=>{const r=i+1,f=r===n,h=f?166:114,L=f?8:58,R=f?992:942,sum=ks.reduce((a,k)=>a+D[k].w,0),g=Math.min(f?20:32,(R-L-sum)/Math.max(1,ks.length-1));
+  RY[r]=[y,h];let x=L+(R-L-sum-g*(ks.length-1))/2;for(const k of ks){D[k].r=r;D[k].x=x;x+=D[k].w+g}
+  if(!f){const d=r===n-1?(four?96:112):(four?80:88);DUCT.push([y+h+14,d]);y+=h+d+(r===n-1?32:28)}});
+ return{RY,DUCT,n,H:y+182}}
+DEV.A1.w=536;
+const bandCab=place(DEV,[['X0','Q0','F1','T1','F2','X1'],['Q1','K1','A1'],['S2','S0','S1','P1','P2','B1','M1']]);
 const mkWires=l=>l.map((w,i)=>({i,id:'W'+(i+1),a:w[0],b:w[1],c:w[2]}));
 let WIRES=mkWires([
  ['X0:L1','Q0:1','p'],['X0:L2','Q0:3','p'],['X0:L3','Q0:5','p'],
@@ -37,7 +45,7 @@ let WIRES=mkWires([
  ['A1:Q0.2','P2:1','d'],['P2:2','X1:0V','m']
 ]);
 // Anlagen: gemeinsame Rechnung, eigene Geräte, Adern, SPS-Programm und Mechanik
-const PLANTS={band:{name:'Förderband',DEV,WIRES,nI:5,nQ:3,K:['K1'],retry:'das Band etwa 3 Sekunden laufen zu lassen',ops:{s1:'Start'},
+const PLANTS={band:{name:'Förderband',DEV,WIRES,cab:bandCab,nI:5,nQ:3,K:['K1'],retry:'das Band etwa 3 Sekunden laufen zu lassen',ops:{s1:'Start'},
  branches(R,sw){
   for(const [a,b] of [['1','2'],['3','4'],['5','6']])sw('K1',a,b,S.k1&&!F('K1','main'+a));
   sw('K1','13','14',S.k1&&!F('K1','aux'));if(!F('K1','coil'))R('K1:A1','K1:A2',96);
@@ -56,7 +64,7 @@ function usePlant(id){PL=PLANTS[id];({DEV,WIRES}=PL);NODES=[];for(const k in DEV
  NODES.push('M1:*');NI=Object.fromEntries(NODES.map((n,i)=>[n,i]));N=NODES.length;Vac=Vdc=null}
 
 // Fehler: t = Ziel (Bauteil oder Ader 'a|b'), k = Art
-const fresh=()=>({q0:1,q1:1,f1:1,f2:1,k1:0,s0:0,s1:0,s2:0,heat:0,k2:0,s3:0,pos:0,fork:0,go:0,plc:{on:0,I:Array(PL.nI).fill(0),Q:Array(PL.nQ).fill(0),M:0,M2:0,tf:0},psu:0,run:0,hum:0,single:0,box:0,wait:0,lift:0,count:0,okRun:0,t:0,fault:null});
+const fresh=()=>({q0:1,q1:1,f1:1,f2:1,k1:0,s0:0,s1:0,s2:0,heat:0,k2:0,s3:0,pos:0,fork:0,go:0,plc:{on:0,I:Array(PL.nI).fill(0),Q:Array(PL.nQ).fill(0),M:0,M2:0,tf:0},psu:0,run:0,hum:0,single:0,box:0,wait:0,lift:0,count:0,okRun:0,t:0,fault:null,...PL.init?.()});
 const F=(t,k)=>S.fault&&S.fault.t===t&&(!k||S.fault.k===k);
 let S,Vac,Vdc;usePlant('band');S=fresh();
 
@@ -75,7 +83,8 @@ function branches(ac){
  R('A1:L+','A1:M',150);for(let i=0;i<PL.nI;i++)R('A1:I0.'+i,'A1:M',5000);
  for(let i=0;i<PL.nQ;i++)if(S.plc.on&&S.plc.Q[i]&&!(i===0&&F('A1')))R('A1:2L+','A1:Q0.'+i,.1);
  const z=S.block?.4:S.single?.5:1;
- for(const p of 'UVW')if(!(p==='W'&&F('M1','open')))ac?R('M1:'+p,'M1:*',54*z,41*z):R('M1:'+p,'M1:*',5);
+ if(PL.motor)PL.motor(R,ac);
+ else for(const p of 'UVW')if(!(p==='W'&&F('M1','open')))ac?R('M1:'+p,'M1:*',54*z,41*z):R('M1:'+p,'M1:*',5);
  if(F('M1','earth'))R('M1:U','M1:PE',1.5);
  ac?R('T1:L','T1:N',1000):R('T1:L','T1:N',4e5);
  if(!S.psu)R('T1:+','T1:-',1e4);
@@ -129,12 +138,12 @@ function tick(dt){
   if(k!==S[q]){S[q]=k;ev.push('clack')}}
  S.psu=psu;
  // Motor
- const im=['U','V','W'].map(p=>p==='W'&&F('M1','open')?0:uAC('M1:'+p,'M1:*')/(67.8*(S.block?.4:S.single?.5:1)));
+ const im=PL.im?PL.im():['U','V','W'].map(p=>p==='W'&&F('M1','open')?0:uAC('M1:'+p,'M1:*')/(67.8*(S.block?.4:S.single?.5:1)));
  S.im=im;const act=im.filter(i=>i>1).length;
  S.single=act===2?1:0;S.hum=act===2?1:0;
  const iq=Math.max(...WIRES.slice(3,6).map(w=>iW(w)));
- if(S.q1){if(iq>40){S.q1=0;S.trip='Kurzschluss';ev.push('trip')}
-  else if(iq>4){S.heat+=dt*Math.max(1,iq/6);if(S.heat>12){S.q1=0;S.trip='Überlast';ev.push('trip')}}else S.heat=Math.max(0,S.heat-dt)}else S.heat=0;
+ if(S.q1){const In=PL.In||4;if(iq>(PL.Im||40)){S.q1=0;S.trip=PL.Im?'zu hoher Strom':'Kurzschluss';ev.push('trip')}
+  else if(iq>In){S.heat+=dt*Math.max(1,iq/In/1.5);if(S.heat>12){S.q1=0;S.trip='Überlast';ev.push('trip')}}else S.heat=Math.max(0,S.heat-dt)}else S.heat=0;
  // SPS
  const P=S.plc;P.on=uDC('A1:L+','A1:M')>19?1:0;
  for(let i=0;i<PL.nI;i++)P.I[i]=P.on&&uDC('A1:I0.'+i,'A1:M')>11?1:0;

@@ -1,30 +1,30 @@
 // ---------- Anlage 2: Hubtor mit Wendeschützen, Motorbremse und Endschaltern ----------
 {
  const D={
-  X0:{n:'Einspeisung',d:DEV.X0.d,r:1,w:110,b:['L1','L2','L3','N','PE'],fix:0},
-  Q0:{n:'Hauptschalter',d:DEV.Q0.d,r:1,w:96,t:['1','3','5'],b:['2','4','6'],fix:1},
-  Q1:{n:'Motorschutzschalter',d:DEV.Q1.d,r:1,w:124,t:['1','3','5','13'],b:['2','4','6','14'],fix:1},
-  K1:{n:'Schütz Auf',d:'Spule A1/A2: 24 V DC, 96 Ω. Der Öffner 21/22 verriegelt das Schütz Zu, damit nie beide zugleich anziehen. 13/14 lüftet die Bremse.',r:1,w:160,t:['A1','1','3','5','13','21'],b:['A2','2','4','6','14','22'],fix:1},
-  K2:{ty:'K1',n:'Schütz Zu',d:'Vertauscht L1 und L3, darum dreht der Motor andersherum. Spule 24 V DC, 96 Ω. Der Öffner 21/22 verriegelt das Schütz Auf.',r:1,w:160,t:['A1','1','3','5','13','21'],b:['A2','2','4','6','14','22'],fix:1},
-  F1:{n:'Leitungsschutzschalter',d:DEV.F1.d,r:1,w:44,t:['1'],b:['2'],fix:1},
-  T1:{n:'Netzteil 24 V DC',d:DEV.T1.d,r:1,w:116,t:['L','N'],b:['+','-'],fix:1},
-  F2:{n:'Feinsicherung 24 V',d:DEV.F2.d,x:70,r:2,w:52,t:['1'],b:['2'],fix:1},
-  X1:{n:'Verteilerklemmen 24 V / 0 V',d:DEV.X1.d,x:146,r:2,w:104,t:['24V'],b:['0V'],fix:0},
-  A1:{n:'SPS',d:DEV.A1.d,x:276,r:2,w:658,t:['L+','M','I0.0','I0.1','I0.2','I0.3','I0.4','I0.5','I0.6','I0.7'],b:['2L+','Q0.0','Q0.1','Q0.2','Q0.3'],fix:1},
-  S2:{n:'Not-Halt',d:DEV.S2.d,r:3,w:74,t:['11','12'],fix:1},
-  S0:{n:'Taster Stopp',d:'Öffner 11/12. In Ruhe geschlossen, damit ein Drahtbruch das Tor stoppt.',r:3,w:74,t:['11','12'],fix:1},
-  S1:{s:'Auf',n:'Taster Auf',d:'Schließer 13/14. In Ruhe offen.',r:3,w:74,t:['13','14'],fix:1},
-  S3:{ty:'S1',s:'Zu',n:'Taster Zu',d:'Schließer 13/14. In Ruhe offen.',r:3,w:74,t:['13','14'],fix:1},
-  P1:{s:'Fahrt',n:'Meldeleuchte grün',d:'Leuchtet, solange das Tor fahren soll. 24 V, 500 Ω.',r:3,w:74,t:['1','2'],fix:1},
-  P2:{n:'Meldeleuchte rot',d:'Leuchtet bei Störung. 24 V, 500 Ω.',r:3,w:74,t:['1','2'],fix:1},
-  B1:{ty:'ES',s:'Tor oben',n:'Endschalter oben',d:'Öffner 11/12. Öffnet, wenn das Tor ganz oben ist. Sonst liegen 24 V am Eingang I0.3.',r:3,w:74,t:['11','12'],fix:1},
-  B2:{ty:'ES',s:'Tor unten',n:'Endschalter unten',d:'Öffner 11/12. Öffnet, wenn das Tor ganz unten ist. Sonst liegen 24 V am Eingang I0.4.',r:3,w:74,t:['11','12'],fix:1},
-  B3:{ty:'B1',n:'Lichtschranke Durchfahrt',d:'PNP, 24 V DC. Freier Lichtstrahl: Q führt 24 V. Ist der Strahl unterbrochen, fährt das Tor nicht zu.',r:3,w:88,t:['+','-','Q'],fix:1},
-  Y1:{ty:'Y',n:'Motorbremse',d:'Hält das Tor, wenn sie stromlos ist. Zum Lüften braucht sie 24 V DC, mindestens etwa 17 V. Spule 24 Ω, also 1 A.',r:3,w:74,t:['1','2'],fix:1},
-  M1:{s:'Tormotor',n:'Tormotor',d:'Asynchronmotor 1,5 kW, 400 V Stern, 3,4 A. Je Wicklung 5 Ω, also 10 Ω zwischen zwei Klemmen. Die Drehrichtung hängt von der Reihenfolge der Leiter ab.',r:3,w:150,t:['U','V','W','PE'],fix:1}
+  X0:{n:'Einspeisung',d:DEV.X0.d,w:110,b:['L1','L2','L3','N','PE'],fix:0},
+  Q0:{n:'Hauptschalter',d:DEV.Q0.d,w:96,t:['1','3','5'],b:['2','4','6'],fix:1},
+  Q1:{n:'Motorschutzschalter',d:DEV.Q1.d,w:124,t:['1','3','5','13'],b:['2','4','6','14'],fix:1},
+  K1:{n:'Schütz Auf',d:'Spule A1/A2: 24 V DC, 96 Ω. Der Öffner 21/22 verriegelt das Schütz Zu, damit nie beide zugleich anziehen. 13/14 lüftet die Bremse.',w:160,t:['A1','1','3','5','13','21'],b:['A2','2','4','6','14','22'],fix:1},
+  K2:{ty:'K1',n:'Schütz Zu',d:'Vertauscht L1 und L3, darum dreht der Motor andersherum. Spule 24 V DC, 96 Ω. Der Öffner 21/22 verriegelt das Schütz Auf.',w:160,t:['A1','1','3','5','13','21'],b:['A2','2','4','6','14','22'],fix:1},
+  F1:{n:'Leitungsschutzschalter',d:DEV.F1.d,w:44,t:['1'],b:['2'],fix:1},
+  T1:{n:'Netzteil 24 V DC',d:DEV.T1.d,w:116,t:['L','N'],b:['+','-'],fix:1},
+  F2:{n:'Feinsicherung 24 V',d:DEV.F2.d,w:52,t:['1'],b:['2'],fix:1},
+  X1:{n:'Verteilerklemmen 24 V / 0 V',d:DEV.X1.d,w:104,t:['24V'],b:['0V'],fix:0},
+  A1:{n:'SPS',d:DEV.A1.d,w:658,t:['L+','M','I0.0','I0.1','I0.2','I0.3','I0.4','I0.5','I0.6','I0.7'],b:['2L+','Q0.0','Q0.1','Q0.2','Q0.3'],fix:1},
+  S2:{n:'Not-Halt',d:DEV.S2.d,w:74,t:['11','12'],fix:1},
+  S0:{n:'Taster Stopp',d:'Öffner 11/12. In Ruhe geschlossen, damit ein Drahtbruch das Tor stoppt.',w:74,t:['11','12'],fix:1},
+  S1:{s:'Auf',n:'Taster Auf',d:'Schließer 13/14. In Ruhe offen.',w:74,t:['13','14'],fix:1},
+  S3:{ty:'S1',s:'Zu',n:'Taster Zu',d:'Schließer 13/14. In Ruhe offen.',w:74,t:['13','14'],fix:1},
+  P1:{s:'Fahrt',n:'Meldeleuchte grün',d:'Leuchtet, solange das Tor fahren soll. 24 V, 500 Ω.',w:74,t:['1','2'],fix:1},
+  P2:{n:'Meldeleuchte rot',d:'Leuchtet bei Störung. 24 V, 500 Ω.',w:74,t:['1','2'],fix:1},
+  B1:{ty:'ES',s:'Tor oben',n:'Endschalter oben',d:'Öffner 11/12. Öffnet, wenn das Tor ganz oben ist. Sonst liegen 24 V am Eingang I0.3.',w:74,t:['11','12'],fix:1},
+  B2:{ty:'ES',s:'Tor unten',n:'Endschalter unten',d:'Öffner 11/12. Öffnet, wenn das Tor ganz unten ist. Sonst liegen 24 V am Eingang I0.4.',w:74,t:['11','12'],fix:1},
+  B3:{ty:'B1',n:'Lichtschranke Durchfahrt',d:'PNP, 24 V DC. Freier Lichtstrahl: Q führt 24 V. Ist der Strahl unterbrochen, fährt das Tor nicht zu.',w:88,t:['+','-','Q'],fix:1},
+  Y1:{ty:'Y',n:'Motorbremse',d:'Hält das Tor, wenn sie stromlos ist. Zum Lüften braucht sie 24 V DC, mindestens etwa 17 V. Spule 24 Ω, also 1 A.',w:74,t:['1','2'],fix:1},
+  M1:{s:'Tormotor',n:'Tormotor',d:'Asynchronmotor 1,5 kW, 400 V Stern, 3,4 A. Je Wicklung 5 Ω, also 10 Ω zwischen zwei Klemmen. Die Drehrichtung hängt von der Reihenfolge der Leiter ab.',w:150,t:['U','V','W','PE'],fix:1}
  };
- let x=58;for(const k of ['X0','Q0','Q1','K1','K2','F1','T1']){D[k].x=x;x+=D[k].w+12}
- x=8;for(const k of ['S2','S0','S1','S3','P1','P2','B1','B2','B3','Y1','M1']){D[k].x=x;x+=D[k].w+8}
+ D.A1.w=740;D.X1.w=104;D.F1.w=52;D.T1.w=150;D.X0.w=130;D.Q0.w=112;D.Q1.w=140;D.K1.w=D.K2.w=190;
+ const cab=place(D,[['X0','Q0','F1','T1','F2'],['X1','A1'],['Q1','K1','K2'],['S2','S0','S1','S3','P1','P2','B1','B2','B3','Y1','M1']]);
  const W=[
   ['X0:L1','Q0:1','p'],['X0:L2','Q0:3','p'],['X0:L3','Q0:5','p'],['Q0:2','Q1:1','p'],['Q0:4','Q1:3','p'],['Q0:6','Q1:5','p'],
   ['Q1:2','K1:1','p'],['Q1:4','K1:3','p'],['Q1:6','K1:5','p'],['K1:1','K2:1','p'],['K1:3','K2:3','p'],['K1:5','K2:5','p'],
@@ -44,7 +44,7 @@
  [100,185,270,355,440,520,650,820].forEach((X,i)=>CT['A1:I0.'+i]=[X,275]);[185,340,500,640].forEach((X,i)=>CT['A1:Q0.'+i]=[X,345]);
 
  PLANTS.tor={
-  name:'Hubtor',DEV:D,WIRES:mkWires(W),nI:8,nQ:4,K:['K1','K2'],PW,CT,
+  name:'Hubtor',DEV:D,WIRES:mkWires(W),cab,nI:8,nQ:4,K:['K1','K2'],PW,CT,
   retry:'das Tor einmal ganz auf und wieder ganz zu fahren',
   ops:{s1:'Auf',s3:'Zu'},
   branches(R,sw){

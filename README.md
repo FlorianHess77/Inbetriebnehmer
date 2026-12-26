@@ -2,8 +2,8 @@
 
 Lernspiel zur Elektrotechnik für Handy und Computer. Eine Anlage streikt, und du findest den Fehler mit Schaltschrank, Schaltplan, SPS-Anzeige und Multimeter.
 
-- **Anlagen:** Förderband und Hubtor mit Wendeschützen, Motorbremse und Endschaltern.
-- **Aufträge:** 28 Störungen in drei Stufen, zufällige Störungen und ein geführter Rundgang. Die Messwerte werden aus der Schaltung berechnet.
+- **Anlagen:** Förderband, Hubtor (Wendeschütze, Motorbremse, Endschalter) und Pumpstation (Stern-Dreieck-Anlauf, Füllstand 4–20 mA). Jede hat einen eigenen Schrankaufbau.
+- **Aufträge:** 40 Störungen in drei Stufen, zufällige Störungen und ein geführter Rundgang. Die Messwerte werden aus der Schaltung berechnet.
 - **SPS:** fünf Programmieraufgaben mit automatischer Prüfung.
 - **Gesetze:** 44 Themen mit Schiebereglern, Kurven und Rechenaufgaben.
 
@@ -31,6 +31,7 @@ Jeder Push auf `main` stellt das Spiel über GitHub Actions auf GitHub Pages ber
 | `style.css` | Gestaltung und Handyansicht |
 | `sim.js` | Schaltungsberechnung und erste Anlage: Förderband |
 | `tor.js` | Zweite Anlage: Hubtor |
+| `pumpe.js` | Dritte Anlage: Pumpstation |
 | `data.js` | Arbeitsaufträge und Gesetze |
 | `app.js` | Oberfläche, Messgerät, Rundgang, SPS-Aufgaben und Labor |
 | `install.js`, `sw.js`, `manifest.webmanifest` | Installation als App und Offline-Betrieb |

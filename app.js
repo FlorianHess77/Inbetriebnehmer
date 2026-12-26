@@ -6,10 +6,9 @@ let job=JOBS[0],tab='cab',mode='dc',lead=0,sel=null,clamp=null,loto=0,score=100,
 let ac;const snd=(f,d)=>{if(sv.mute)return;try{ac=ac||new AudioContext;const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.05,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}};
 
 // ---------- Schaltschrank ----------
-const RY={1:[84,116],2:[318,112],3:[574,166]},DUCT=[[10,58],[216,88],[446,112]];
-let CP={},LANE={};
+let RY,DUCT,CP={},LANE={};
 const ty=k=>DEV[k].ty||k;
-function layout(){CP={};for(const k in DEV){const d=DEV[k],[y,h]=RY[d.r];d.y=y;d.h=h;
+function layout(){({RY,DUCT}=PL.cab);CP={};for(const k in DEV){const d=DEV[k],[y,h]=RY[d.r];d.y=y;d.h=h;
  for(const [s,yy] of [['t',y+13],['b',y+h-13]])(d[s]||[]).forEach((t,i,a)=>CP[k+':'+t]=[d.x+d.w*(i+.5)/a.length,yy,s])}
  LANE={};const USE={};{const add=(k,i)=>(USE[k]=USE[k]||[]).push(i);for(const w of WIRES){const p=ductOf(w.a),q=ductOf(w.b);add(p,w.i);if(p!==q){add(q,w.i);add((CP[w.a][0]+CP[w.b][0])/2<500?'L':'R',w.i)}}
  for(const k in USE)USE[k].forEach((i,n)=>LANE[k+'/'+i]=USE[k].length>1?n/(USE[k].length-1):.5)}}
@@ -33,16 +32,18 @@ function face(k){const d=DEV[k],q=ty(k),cx=d.x+d.w/2,cy=d.y+d.h/2,T=(x,y,s,z=13,
  if(k==='T1')return box('#c3cbce')+lbl+T(cx,cy+6,'230 V~ / 24 V⎓',13)+`<circle id="d-T1" cx="${cx}" cy="${cy+20}" r="5"/>`;
  if(k==='F2')return box('#f4f5f4')+lbl+`<rect x="${cx-6}" y="${cy-6}" width="12" height="28" rx="3" fill="#cfe4ec" stroke="#59636b"/><path id="d-F2" d="M${cx} ${cy-4}v24" stroke="#444" stroke-width="2"/>`;
  if(k==='A1')return box('#2d3b45')+T(d.x+94,cy+6,'-A1 SPS',16,'#fff')+`<g id="d-A1"></g>`;
+ if(q==='LT')return box('#e6e9e8')+`<rect x="${cx-19}" y="${cy-20}" width="38" height="30" rx="4" fill="#f26a1b" stroke="#8a3707"/><path d="M${cx} ${cy+10}v28" stroke="#5d6a73" stroke-width="7"/><circle id="d-${k}" cx="${cx+10}" cy="${cy-12}" r="4"/>`+T(cx,cy+58,'-'+k,14)+T(cx,cy+74,'Füllstand',13);
+ if(q==='FL')return box('#e6e9e8')+`<path d="M${cx} ${cy-24}q-14 18 0 30" fill="none" stroke="#23303b" stroke-width="3"/><ellipse cx="${cx}" cy="${cy+18}" rx="20" ry="14" fill="#ffd21f" stroke="#8a6d00"/>`+T(cx,cy+58,'-'+k,14)+T(cx,cy+74,'Trockenlauf',13);
  if(k==='M1')return box('#e6e9e8')+`<rect x="${cx-62}" y="${cy-22}" width="100" height="72" rx="10" fill="#0e4c8a"/>`+[0,1,2,3,4].map(i=>`<path d="M${cx-54+i*18} ${cy-22}v72" stroke="#0a3560" stroke-width="4"/>`).join('')+`<rect x="${cx+38}" y="${cy+6}" width="34" height="14" fill="#9aa4aa"/>`+T(cx,cy+72,'-M1 '+(d.s||'Bandmotor'),14);
  if(q==='B1')return box('#e6e9e8')+`<rect x="${cx-22}" y="${cy-20}" width="44" height="52" rx="5" fill="#f26a1b" stroke="#8a3707"/><circle cx="${cx}" cy="${cy+8}" r="11" fill="#3b0d0d"/><circle id="d-${k}" cx="${cx+14}" cy="${cy-12}" r="4"/>`+T(cx,cy+58,'-'+k,14)+T(cx,cy+74,'Lichtschranke',13);
  const c={S2:'#c81414',S0:'#7a1717',S1:'#12703a',P1:'#bfe8cd',P2:'#f2c4c4'}[q];
  return box('#e6e9e8')+`<circle cx="${cx}" cy="${cy+4}" r="${k==='S2'?30:24}" fill="${k==='S2'?'#ffd21f':'#8b969d'}"/><circle id="d-${k}" cx="${cx}" cy="${cy+4}" r="${k==='S2'?23:19}" fill="${c}"/>`+T(cx,cy+56,'-'+k,14)+T(cx,cy+72,d.s||{S2:'Not-Halt',S0:'Stopp',S1:'Start',P1:'Betrieb',P2:'Störung'}[k],13)}
-function cab(){let s=`<svg viewBox="0 0 1000 756" id="svg"><rect width="1000" height="756" rx="8" fill="#eceeec"/><rect y="566" width="1000" height="190" fill="#cfd6d8"/>`;
- for(const [y,h] of DUCT)s+=`<rect x="8" y="${y}" width="984" height="${h}" fill="#c2c8ca"/>`;s+=`<path d="M8 10h44v548H8zM948 10h44v548h-44z" fill="#c2c8ca"/>`;
- for(const r of [1,2])s+=`<rect x="56" y="${RY[r][0]+RY[r][1]/2-9}" width="888" height="18" fill="#a9b2b6"/>`;
+function cab(){const {H,n}=PL.cab,fy=RY[n][0]-8,sh=DUCT[n-1][0]+DUCT[n-1][1]-10;let s=`<svg viewBox="0 0 1000 ${H}" id="svg"><rect width="1000" height="${H}" rx="8" fill="#eceeec"/><rect y="${fy}" width="1000" height="${H-fy}" fill="#cfd6d8"/>`;
+ for(const [y,h] of DUCT)s+=`<rect x="8" y="${y}" width="984" height="${h}" fill="#c2c8ca"/>`;s+=`<path d="M8 10h44v${sh}H8zM948 10h44v${sh}h-44z" fill="#c2c8ca"/>`;
+ for(let r=1;r<n;r++)s+=`<rect x="56" y="${RY[r][0]+RY[r][1]/2-9}" width="888" height="18" fill="#a9b2b6"/>`;
  for(const k in DEV)s+=`<g class="dev" data-d="${k}">${face(k)}</g>`;
  for(const w of WIRES)s+=wg(w,route(w));
- for(const n in CP){const [x,y,t]=CP[n],l=n.split(':')[1],k=n.split(':')[0];s+=term(n,x,y,`<text x="${x}" y="${t==='t'?y+21:y-12}" text-anchor="middle" font-size="12" fill="${['K1','K2','A1'].includes(k)?'#fff':'#141a20'}">${l}</text>`)}
+ for(const n in CP){const [x,y,t]=CP[n],l=n.split(':')[1],k=n.split(':')[0];s+=term(n,x,y,`<text x="${x}" y="${t==='t'?y+21:y-12}" text-anchor="middle" font-size="12" fill="${['K1','K2','K3','A1'].includes(k)?'#fff':'#141a20'}">${l}</text>`)}
  return s+'<g id="leads"></g></svg>'}
 
 // ---------- Schaltpläne ----------
@@ -67,7 +68,7 @@ function plan(P,c){const [vw,vh]=PL.size?PL.size(c):c?[880,640]:[560,590];let s=
 const RUNGS=[['Betrieb merken (Selbsthaltung)',['( I0.1 Start','oder M0.0 )','I0.0 Stopp nicht gedrückt','I0.4 Motorschutz ein'],'M0.0',P=>[P.I[1],P.M,P.I[0],P.I[4],P.M]],['Bandmotor',['M0.0 Betrieb','I0.2 Lichtstrahl frei'],'Q0.0',P=>[P.M,P.I[2],P.Q[0]]],['Grüne Lampe',['M0.0 Betrieb'],'Q0.1',P=>[P.M,P.Q[1]]],['Rote Lampe',['I0.4 Motorschutz aus','oder: Q0.0 an, aber I0.3 (Rückmeldung) fehlt länger als 1 s'],'Q0.2',P=>[P.on&&!P.I[4],P.tf>1,P.Q[2]]]];
 function plcView(){const P=S.plc;if(!P.on)return'<div class="plc"><h2>Keine Verbindung zur SPS</h2><p>Die SPS hat keine Versorgung an L+ und M.</p></div>';
  const c=(v,t,e='span')=>`<${e} class="${v?'h':''}">${t}${e==='span'?' = '+(v?1:0):''}</${e}>`;
- return`<div class="plc"><h2>Eingänge</h2><div class="io">${(PL.io||['Stopp','Start','Lichtstrahl frei','Rückmeldung Schütz','Motorschutz']).map((n,i)=>c(P.I[i],'I0.'+i+' '+n)).join('')}</div><h2>Ausgänge (vom Programm gefordert)</h2><div class="io">${(PL.qo||['Schütz','Grün','Rot']).map((n,i)=>c(P.Q[i],'Q0.'+i+' '+n)).join('')}</div><h2>Programm</h2>${(PL.rungs||RUNGS).map(([n,cs,q,f])=>{const v=f(P);return`<div class="rung"><b>${n}</b>${cs.map((t,i)=>c(v[i],t,'i')).join('')} → ${c(v.at(-1),q,'i')}</div>`}).join('')}</div>`}
+ return`<div class="plc"><h2>Eingänge</h2><div class="io">${(PL.io||['Stopp','Start','Lichtstrahl frei','Rückmeldung Schütz','Motorschutz']).map((n,i)=>c(P.I[i],'I0.'+i+' '+n)).join('')}${PL.ai?(([w,t])=>`<span class="${w?'':'h'}">${t}</span>`)(PL.ai(P)):''}</div><h2>Ausgänge (vom Programm gefordert)</h2><div class="io">${(PL.qo||['Schütz','Grün','Rot']).map((n,i)=>c(P.Q[i],'Q0.'+i+' '+n)).join('')}</div><h2>Programm</h2>${(PL.rungs||RUNGS).map(([n,cs,q,f])=>{const v=f(P);return`<div class="rung"><b>${n}</b>${cs.map((t,i)=>c(v[i],t,'i')).join('')} → ${c(v.at(-1),q,'i')}</div>`}).join('')}</div>`}
 
 // ---------- Maschine ----------
 PLANTS.band.scene=`<path d="M-900 -40H1800V70H-900z" fill="#b4cad8"/>${[-800,-590,-380,-170,40,250,460,670,880,1090,1300,1510].map(x=>`<rect x="${x}" y="14" width="170" height="66" fill="#e9f4fa"/><path d="M${x+85} 14v66M${x} 47h170" stroke="#8ba5b5" stroke-width="4"/>`).join('')}<rect x="-900" y="186" width="2700" height="90" fill="#8d9aa3"/><path d="M-900 192H1800" stroke="#ffd21f" stroke-width="5"/>
@@ -110,7 +111,7 @@ function paint(){
 // ---------- Messgerät ----------
 const MODES=[['dc','V⎓'],['ac','V~'],['ohm','Ω'],['amp','A']];
 function readMeter(){let v='- - -',u=MODES.find(m=>m[0]===mode)[1];const [a,b]=probes;
- if(mode==='amp'){u='A';if(clamp!=null)v=de(iW(WIRES[clamp]),2)}
+ if(mode==='amp'){u='A';if(clamp!=null){const i=iW(WIRES[clamp]);v=i>5e-5&&i<.1?(u='mA',de(i*1e3,1)):de(i,2)}}
  else if(a&&b){if(mode==='ohm'){const r=ohm(a,b);if(r==='live'){v='Spannung!';if(!liveWarn&&!closed){liveWarn=1;pen(10,'Ω an Spannung gemessen');$('msg').textContent='Ω misst man nur spannungsfrei. Schalte vorher frei'+(!job.f?'.':' (−10).')}}else{liveWarn=0;v=r>2e7?'OL':r>=1e6?(u='MΩ',de(r/1e6,2)):r>=1e3?(u='kΩ',de(r/1e3,2)):de(r,r<100?1:0)}}
   else{const x=mode==='dc'?uDC(a,b):uAC(a,b);v=de(Math.abs(x)<.005?0:x,Math.abs(x)<100?2:1)}}
  if(v!=='- - -')meas.add(mode+(mode==='amp'?clamp:probes.join()));
