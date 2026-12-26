@@ -105,14 +105,14 @@ function readMeter(){let v='- - -',u=MODES.find(m=>m[0]===mode)[1];const [a,b]=p
   else{const x=mode==='dc'?uDC(a,b):uAC(a,b);v=de(Math.abs(x)<.005?0:x,Math.abs(x)<100?2:1)}}
  if(v!=='- - -')meas.add(mode+(mode==='amp'?clamp:probes.join()));
  $('lcd').textContent=v;$('lcd').classList.toggle('long',v.length>7);$('unit').textContent=u}
-function meterUI(){$('modes').innerHTML=MODES.map(m=>`<button data-m="${m[0]}" class="${m[0]===mode?'on':''}">${m[1]}</button>`).join('')+'<button id="note">Merken</button>';
+function meterUI(){$('modes').innerHTML=MODES.map(m=>`<button data-m="${m[0]}" class="${m[0]===mode?'on':''}">${m[1]}</button>`).join('')+`<button id="note">Merken</button><button id="off" aria-label="${mode==='amp'?'Stromzange':'Messspitzen'} abnehmen" title="Abnehmen" ${(mode==='amp'?clamp==null:!probes[0]&&!probes[1])?'disabled':''}>×</button>`;
  $('pr').innerHTML='Rot<br>'+(probes[0]||'–');$('pb').innerHTML='Schwarz<br>'+(probes[1]||'–');$('pr').classList.toggle('act',!lead);$('pb').classList.toggle('act',!!lead);
  if(mode==='amp'){$('pr').innerHTML='Zange<br>'+(clamp!=null?WIRES[clamp].id:'–');$('pb').innerHTML='Ader<br>antippen'}
- if(job.id!=='tour'||cs<0)$('tip').textContent=tab==='plc'?'Grün heißt: Signal 1.':mode==='amp'?'Tippe eine Ader oder ihre Klemme an, um die Stromzange anzulegen.':'Tippe eine Klemme an, um die '+(lead?'schwarze':'rote')+' Messspitze zu setzen. Tippe Geräte oder Adern an, um sie zu bedienen oder zu reparieren.';
+ if(job.id!=='tour'||cs<0)$('tip').textContent=tab==='plc'?'Grün heißt: Signal 1.':mode==='amp'?'Tippe eine Ader oder ihre Klemme an, um die Stromzange anzulegen, noch einmal, um sie abzunehmen.':'Tippe eine Klemme an, um die '+(lead?'schwarze':'rote')+' Messspitze zu setzen, noch einmal, um sie abzunehmen. Tippe Geräte oder Adern an, um sie zu bedienen oder zu reparieren.';
  const P=tab==='cab'?CP:tab==='pow'?PW:CT,e=$('leads');if(e)e.innerHTML=mode==='amp'?'':probes.map((n,i)=>n&&P[n]?`<g pointer-events="none"><path d="M${P[n][0]} ${P[n][1]}l${i?20:-20} -34" stroke="${i?'#111':'#d01616'}" stroke-width="7" stroke-linecap="round"/><circle cx="${P[n][0]}" cy="${P[n][1]}" r="5" fill="#ffd21f" stroke="#111"/></g>`:'').join('');
  document.querySelectorAll('.wg').forEach(e=>e.classList.toggle('sel',mode==='amp'?+e.dataset.w===clamp:sel===+e.dataset.w));
  document.querySelectorAll('.dev').forEach(e=>e.classList.toggle('sel',sel===e.dataset.d));if(cShown>=0)marks()}
-const setLead=n=>{probes[lead]=n;lead^=1;sel=n;solveAll();meterUI();readMeter();info()};
+const setLead=n=>{const i=probes.indexOf(n);if(i>=0){probes[i]=null;lead=i}else{probes[lead]=n;lead^=1;}sel=n;solveAll();meterUI();readMeter();info()};
 
 // ---------- Geführter Rundgang ----------
 const has=(a,b)=>probes.includes(a)&&probes.includes(b);
@@ -213,17 +213,18 @@ function load(id){let j=JOBS.find(x=>x.id===id);if(!j){const r=JOBS.filter(x=>x.
  $('say').textContent=j.say;$('hints').innerHTML=j.id==='tour'?`<button id="flow" class="${flow?'on':''}">Strom zeigen</button>`:'';$('msg').textContent='';$('lotomsg').textContent='';$('done').textContent='Auftrag abschließen';$('hint').disabled=!j.h.length;jobList();view();info();lotoUI();readMeter();panel(job.id==='tour'&&cs>=0?'meter':'order');coach()}
 document.addEventListener('keydown',e=>{const t=e.target.closest?.('.t');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickT(t.dataset.t)}});
 const only=n=>{const w=WIRES.filter(w=>w.a===n||w.b===n);return w.length===1?w[0].i:null};
-const pickT=n=>{if(mode==='amp'){sel=n;if(only(n)!=null){clamp=only(n);panel('meter')}else panel('info');info();meterUI();readMeter()}else{setLead(n);panel('meter')}};
+const pickT=n=>{if(mode==='amp'){sel=n;if(only(n)!=null){clamp=clamp===only(n)?null:only(n);panel('meter')}else panel('info');info();meterUI();readMeter()}else{setLead(n);panel('meter')}};
 document.addEventListener('click',e=>{let hit=e.target;if(hit.closest('#svg')&&e.detail){const nt=mode==='amp'&&near(e.clientX,e.clientY,14),w=mode==='amp'?nt||nearWire(e.clientX,e.clientY):null;hit=w||(hit.closest('.t')||mode==='amp'?hit:near(e.clientX,e.clientY,phone.matches?18:9)||(hit.closest('[data-w]')?hit:phone.matches&&tab!=='cab'?nearWire(e.clientX,e.clientY)||hit:hit))}
  const q=s=>hit.closest(s);let x;
  if(x=q('[data-tab]')){tab=x.dataset.tab;view()}
  else if(q('#flow')){flow^=1;q('#flow').classList.toggle('on',!!flow);paint()}
  else if(x=q('#dock [data-p]')){const o=x.classList.contains('on')&&!document.querySelector('aside.min');panel(x.dataset.p);if(o)document.querySelector('aside').classList.add('min');x.setAttribute('aria-expanded',!o);if(cShown>=0)marks()}
  else if(q('#note')){const v=$('lcd').textContent;if(/\d|OL/.test(v)){notes=[[mode==='amp'?wName(WIRES[clamp]):probes.join(' – '),v+(v==='OL'?'':' '+$('unit').textContent)],...notes].slice(0,8);noteUI();q('#note').textContent='Gemerkt'}}
+ else if(q('#off')){if(mode==='amp')clamp=null;else{probes=[null,null];lead=0}solveAll();meterUI();readMeter()}
  else if(q('#cskip')){cs=-1;coach();meterUI();panel('order')}
  else if(q('#cgo')){cs=-1;load('j1')}
  else if(x=q('[data-t]'))pickT(x.dataset.t)
- else if(x=q('[data-w]')||q('[data-sw]')){const i=+(x.dataset.w??x.dataset.sw);sel=i;if(mode==='amp'){clamp=i;panel('meter')}else panel('info');meterUI();readMeter();info()}
+ else if(x=q('[data-w]')||q('[data-sw]')){const i=+(x.dataset.w??x.dataset.sw);sel=i;if(mode==='amp'){clamp=clamp===i?null:i;panel('meter')}else panel('info');meterUI();readMeter();info()}
  else if(x=q('[data-d]')){sel=x.dataset.d;meterUI();info();panel('info')}
  else if(x=q('[data-m]')){mode=x.dataset.m;liveWarn=0;meterUI();readMeter()}
  else if(x=q('[data-l]'))doLoto(x.dataset.l)
