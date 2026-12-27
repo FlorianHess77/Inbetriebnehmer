@@ -184,8 +184,9 @@ function fix(t){const m=$('msg');if(closed)return;
  if(swapNow?.t===t)return; // zweiter Tipp während des Tauschs zählt nicht doppelt
  const wait=t.includes('|')?'Ader wird erneuert …':t.includes('#')?'Halterung wird ausgerichtet …':t==='F2'?'Sicherung wird gewechselt …':`-${t} wird getauscht …`;let say='',next=null;const was=sel;
  const act=()=>{if(t==='F2'&&!S.f2){S.f2=1;say='Neue Sicherung eingesetzt. War das auch die Ursache?';S.okRun=0;return}
-  const f=S.fault,al=f&&f.k==='align';
-  if(f&&(al?t===f.t+'#align':t===f.t||t===f.alt)){if(!repaired&&meas.size<2)pen(15,'Ohne Messung repariert');S.fault=null;repaired=1;S.okRun=S.up=S.dn=0;say='Erledigt. Heb die Sicherung auf und mach einen Probelauf.';next='loto'}
+  const fs=faults(),f=fs.find(f=>f.k==='align'?t===f.t+'#align':t===f.t||t===f.alt);
+  if(f){if(!repaired&&meas.size<2)pen(15,'Ohne Messung repariert');const rest=fs.filter(x=>x!==f);S.fault=rest.length?rest:null;repaired=rest.length?0:1;S.okRun=S.up=S.dn=S.go=0;next='loto';
+   say=rest.length?'Richtig, ein Fehler ist weg. Es steckt aber noch einer drin. Heb die Sicherung auf und miss weiter.':'Erledigt. Heb die Sicherung auf und mach einen Probelauf.'}
   else{pen(15,'Unnötiger Tausch');say='Das Teil war in Ordnung (−15). Miss noch einmal nach.'}};
  showSwap(t,act,()=>{if(m.textContent===wait||!m.textContent)m.textContent=say;if(next&&sel===was&&loto===5&&document.querySelector('[data-s=info].cur'))panel(next)});
  if(swapNow)m.textContent=wait}
@@ -198,9 +199,9 @@ function finish(){const m=$('msg');if(!job.f){m.textContent='Der Rundgang hat ke
 function save(){store.set({...store.get(),...sv});const p=Object.values(sv.jobs).reduce((a,b)=>a+b,0)+Object.keys(sv.laws).length*20+Object.keys(sv.pdone).length*50;$('rank').textContent=`${p>=3000?'Inbetriebnehmer':p>=1900?'Meister':p>=900?'Geselle':'Azubi'}, ${p} Punkte`}
 const noteUI=()=>{$('notes').innerHTML=notes.length?'<h3>Gemerkte Messwerte</h3>'+notes.map(n=>`<p><span>${n[0]}</span><b>${n[1]}</b></p>`).join(''):''};
 function jobList(){const o=j=>`<option value="${j.id}">${j.t}${sv.jobs[j.id]!=null?' ✓ '+sv.jobs[j.id]:''}</option>`;
- $('job').innerHTML=['Kennenlernen','Leicht','Mittel','Schwer'].map((n,l)=>`<optgroup label="${n}">${JOBS.filter(j=>j.lv===l&&j.pl===job.pl).map(o).join('')}</optgroup>`).join('')+'<optgroup label="Ohne Vorwarnung"><option value="rnd">Zufällige Störung</option></optgroup>';$('job').value=job.id;$('plants').innerHTML=Object.keys(PLANTS).map(k=>`<button data-plant="${k}" class="${k===job.pl?'on':''}" aria-pressed="${k===job.pl}">${PLANTS[k].name}</button>`).join('')}
-function load(id){let j=JOBS.find(x=>x.id===id);if(!j){const r=JOBS.filter(x=>x.f&&x.pl===job.pl);j={...r[Math.floor(Math.random()*r.length)],id:'rnd',t:'Zufällige Störung',say:'„Die Anlage macht Ärger. Mehr weiß ich auch nicht.“'}}
- swapEnd(false);hold=0;peakAt='';const c=j.pl===job.pl?S.count:0;job=j;probes=[null,null];setPlant(j.pl);S=fresh();S.count=c;S.fault=j.f?{...j.f}:null;clamp=null;sel=null;loto=0;score=100;used=0;meas=new Set;repaired=closed=liveWarn=0;logPen=[];lead=0;notes=[];told=0;noteUI();cs=j.id==='tour'?(cs<0?-1:0):cs;for(const k in SC)delete SC[k];if(j.f)flow=0;
+ $('job').innerHTML=['Kennenlernen','Leicht','Mittel','Schwer','Meister: zwei Fehler, ein Tipp'].map((n,l)=>`<optgroup label="${n}">${JOBS.filter(j=>j.lv===l&&j.pl===job.pl).map(o).join('')}</optgroup>`).join('')+'<optgroup label="Ohne Vorwarnung"><option value="rnd">Zufällige Störung</option></optgroup>';$('job').value=job.id;$('plants').innerHTML=Object.keys(PLANTS).map(k=>`<button data-plant="${k}" class="${k===job.pl?'on':''}" aria-pressed="${k===job.pl}">${PLANTS[k].name}</button>`).join('')}
+function load(id){let j=JOBS.find(x=>x.id===id);if(!j){const r=JOBS.filter(x=>x.f&&x.pl===job.pl&&x.lv<4);j={...r[Math.floor(Math.random()*r.length)],id:'rnd',t:'Zufällige Störung',say:'„Die Anlage macht Ärger. Mehr weiß ich auch nicht.“'}}
+ swapEnd(false);hold=0;peakAt='';const c=j.pl===job.pl?S.count:0;job=j;probes=[null,null];setPlant(j.pl);S=fresh();S.count=c;Object.assign(S,j.s);S.fault=j.f?structuredClone(j.f):null;clamp=null;sel=null;loto=0;score=100;used=0;meas=new Set;repaired=closed=liveWarn=0;logPen=[];lead=0;notes=[];told=0;noteUI();cs=j.id==='tour'?(cs<0?-1:0):cs;for(const k in SC)delete SC[k];if(j.f)flow=0;
  for(let i=0;i<12;i++)tick(.05);S.okRun=0;
  $('say').textContent=j.say;$('hints').innerHTML=!j.f?`<button id="flow" class="${flow?'on':''}">Strom zeigen</button>`:'';$('msg').textContent='';$('lotomsg').textContent='';$('done').textContent='Auftrag abschließen';$('hint').disabled=!j.h.length;jobList();view();info();lotoUI();readMeter();panel(job.id==='tour'&&cs>=0?'meter':'order');coach()}
 document.addEventListener('keydown',e=>{const t=e.target.closest?.('.t');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickT(t.dataset.t)}});

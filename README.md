@@ -3,7 +3,7 @@
 Lernspiel zur Elektrotechnik für Handy und Computer. Eine Anlage streikt, und du findest den Fehler mit Schaltschrank, Schaltplan, SPS-Anzeige und Multimeter.
 
 - **Anlagen:** Förderband, Hubtor (Wendeschütze, Motorbremse, Endschalter) und Pumpstation (Stern-Dreieck-Anlauf, Füllstand 4–20 mA). Jede hat einen eigenen Schrankaufbau.
-- **Aufträge:** 40 Störungen in drei Stufen, zufällige Störungen und ein geführter Rundgang. Die Messwerte werden aus der Schaltung berechnet.
+- **Aufträge:** 52 Störungen in vier Stufen (in der Stufe „Meister“ stecken immer zwei Fehler gleichzeitig), zufällige Störungen und ein geführter Rundgang. Die Messwerte werden aus der Schaltung berechnet.
 - **SPS:** fünf Programmieraufgaben mit automatischer Prüfung.
 - **Gesetze:** 44 Themen mit Schiebereglern, Kurven und Rechenaufgaben.
 

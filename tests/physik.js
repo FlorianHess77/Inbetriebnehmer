@@ -2,7 +2,7 @@ const fs=require('fs'),R=__dirname+'/../';
 const src=['sim','tor','pumpe','data'].map(f=>fs.readFileSync(R+f+'.js','utf8')).join('\n');
 const X=new Function('de','$',src+';return{P:PLANTS,JOBS,LAWS,use:usePlant,new:()=>S=fresh(),S:()=>S,tick,uAC,uDC,iW,ohm,solveAll,branches,NI:()=>NI,V:()=>[Vac,Vdc],W:()=>WIRES,pr:p=>probes=p,mains,earth,no:()=>NODES}')((v,d)=>d==null?String(v):v.toFixed(d),()=>null);
 let bad=0,n=0;const ok=(t,v,x='')=>{n++;if(!v)bad++;if(!v||process.argv[2])console.log((v?'ok   ':'FAIL ')+t+' '+x)},near=(t,a,b,tol=.03)=>ok(t,Math.abs(a-b)<=Math.abs(b)*tol+1e-9,`ist ${(+a).toPrecision(5)} soll ${(+b).toPrecision(5)}`);
-const run=t=>{for(let i=0;i<t*10-1e-6;i++)X.tick(.1)},load=(pl,f)=>{X.use(pl);X.new();X.S().fault=f?{...f}:null;X.pr([null,null]);run(.6)},press=(k,t=.4)=>{X.S()[k]=1;run(t);X.S()[k]=0;run(.1)};
+const run=t=>{for(let i=0;i<t*10-1e-6;i++)X.tick(.1)},load=(pl,f)=>{X.use(pl);X.new();X.S().fault=f?structuredClone(f):null;X.pr([null,null]);run(.6)},press=(k,t=.4)=>{X.S()[k]=1;run(t);X.S()[k]=0;run(.1)};
 const w=(a,b)=>X.W().find(q=>q.a===a&&q.b===b),I=(a,b)=>X.iW(w(a,b));
 // 1 Knotensumme und Leistungsbilanz
 function kcl(tag){X.solveAll();const NI=X.NI(),N=X.no().length,S=X.S();for(const ac of [1,0]){const V=X.V()[ac?0:1],sum=V.map(v=>[v[0]*1e-11,v[1]*1e-11]);let Pd=0,Ps=0,mx=0;
@@ -22,7 +22,7 @@ load('pumpe');X.S().s1=1;pk=0;for(let i=0;i<10;i++){X.tick(.1);pk=Math.max(pk,I(
 for(const lv of [10,25,50,100]){load('pumpe');X.S().lv=lv;const s=X.S();X.tick(1e-6);X.solveAll();near('4–20 mA bei '+lv+' %',I('B1:-','A1:AI0')*1e3,4+.16*lv,.02);near('AI0 V',X.uDC('A1:AI0','X1:0V'),(4+.16*lv)*.25,.02)}
 load('pumpe');X.S().q0=0;run(.5);near('Wicklung 4 Ω',X.ohm('M1:V1','M1:V2'),4,.01);
 // 3 Aussagen in den Aufträgen
-const J=id=>{const j=X.JOBS.find(j=>j.id===id);load(j.pl,j.f)},A=(a,b='X1:0V')=>{X.pr([a,b]);X.solveAll();return X.uDC(a,b)},E=(a,b)=>{X.pr([a,b]);X.solveAll();return X.uAC(a,b)},off=()=>{X.pr([null,null]);X.S().q0=0;run(.6)},tripT=max=>{for(let i=0;i<max*10;i++){X.tick(.1);if(!X.S().q1)return i/10}return 99},hold=(k,t)=>{X.S()[k]=1;run(t)};
+const J=(id,...n)=>{const j=X.JOBS.find(j=>j.id===id);load(j.pl,n.length?n.map(i=>j.f[i]):j.f);Object.assign(X.S(),j.s)},A=(a,b='X1:0V')=>{X.pr([a,b]);X.solveAll();return X.uDC(a,b)},E=(a,b)=>{X.pr([a,b]);X.solveAll();return X.uAC(a,b)},off=()=>{X.pr([null,null]);X.S().q0=0;run(.6)},tripT=max=>{for(let i=0;i<max*10;i++){X.tick(.1);if(!X.S().q1)return i/10}return 99},hold=(k,t)=>{X.S()[k]=1;run(t)};
 J('j1');hold('s1',.4);near('j1 Taster',A('S1:14'),24,.02);near('j1 Eingang',A('A1:I0.1')+1,1,.01);
 J('j2');near('j2 230 V',E('T1:L','T1:N'),231,.02);near('j2 0 V',A('T1:+','T1:-')+1,1);
 J('j4');press('s1');near('j4 24 V',A('P1:1','P1:2'),24,.02);off();ok('j4 OL',X.ohm('P1:1','P1:2')>2e7);
@@ -56,6 +56,21 @@ J('w9');press('s1');run(5);ok('w9 rau',X.S().run&&X.S().asym);ok('w9 Kontakt',E(
 J('w10');press('s1');run(5);near('w10 U-Wicklung 0 V',E('M1:U1','M1:U2')+1,1.4,.5);near('w10 V-Wicklung',E('M1:V1','M1:V2'),400,.03);near('w10 K3:2–W2',E('K3:2','M1:W2'),400,.03);X.pr([null,null]);t=tripT(25);ok('w10 löst aus',t<16,t+' lv'+X.S().lv.toFixed(0));
 J('w11');press('s1');run(5);while(X.S().plc.M2)X.tick(.1);run(5);ok('w11 Rot, Motor steht',X.S().p2>20&&!X.S().run);near('w11 400 V am Motor',E('M1:U1','M1:V1'),400,.02);near('w11 Spule',A('K1:A1','K1:A2')+1,1);
 J('w12');press('s1');run(1);ok('w12 brummt',X.S().hum===1);near('w12 Stern Reihe',I('K1:2','M1:U1'),400/(2*85/6),.05);run(4);ok('w12 rumpelt',X.S().run&&X.S().asym);t=tripT(25);ok('w12 löst aus',t<16,t);off();ok('w12 OL',X.ohm('M1:V1','M1:V2')>2e7);near('w12 U',X.ohm('M1:U1','M1:U2'),4,.01);
+// 3b Meister: beide Fehler zusammen und jeder allein
+const peakV=(a,b,k,t)=>{X.pr([a,b]);X.S()[k]=1;let m=0;for(let i=0;i<t*10;i++){X.tick(.1);if(i>4)X.S()[k]=0;m=Math.max(m,Math.abs(X.uDC(a,b)))}X.pr([null,null]);return m};
+J('j17');press('s1');run(4);ok('j17 läuft',X.S().run&&X.S().q1&&X.S().p2<5);near('j17 Gehäuse 230 V',E('M1:PE','X0:PE'),228,.05);off();ok('j17 Ω',X.ohm('M1:U','M1:PE')<3&&X.ohm('X0:PE','M1:PE')>1e7);
+J('j17',0);X.S().s1=1;ok('j17 nur Schluss: Q1',tripT(3)<1);J('j17',1);press('s1');run(4);ok('j17 nur PE: unauffällig',X.S().run);
+J('j18');near('j18 Stillstand 0 V',A('S0:12','A1:I0.0')+1,1);let red=0,lauf=0;X.S().s1=1;for(let i=0;i<50;i++){X.tick(.1);if(i>3)X.S().s1=0;red=Math.max(red,X.S().p2);lauf+=X.S().run/10}ok('j18 kurzer Lauf mit Rot',red>20&&lauf>1&&lauf<2.5&&!X.S().run,lauf.toFixed(1)+' s');J('j18');near('j18 MAX 24 V',peakV('S0:12','A1:I0.0','s1',4),24,.03);J('j18',0);X.S().s1=1;red=0;for(let i=0;i<40;i++){X.tick(.1);if(i>3)X.S().s1=0;red=Math.max(red,X.S().p2)}ok('j18 nur Wackler: kein Rot, steht',red<5&&!X.S().run);
+J('j19');ok('j19 Sicherung',!X.S().f2);J('j19',1);press('s1');ok('j19 danach Brummen',X.S().hum===1);
+J('j20');press('s1');run(1);const q=[['X1:24V','A1:Q0.0'],['A1:Q0.0','K1:A1'],['K1:A1','K1:A2'],['K1:A2','X1:0V']].map(p=>A(...p));near('j20 Summe 24 V',q.reduce((a,b)=>a+b),24,.02);ok('j20 zieht nicht',!X.S().k1);for(const i of [0,1]){J('j20',i);press('s1');run(1);ok('j20 auch einzeln nicht '+i,!X.S().k1)}
+for(const k of ['s1','s3']){J('h13');press(k);run(1.5);ok('h13 '+k+' Rot, steht',X.S().p2>20&&!X.S().run)}J('h13',1);press('s3');run(1);ok('h13 nur K2: Zu geht',X.S().run&&X.S().dir<0);J('h13',0);press('s1');run(1);ok('h13 nur K1: Auf geht',X.S().run&&X.S().dir>0);
+J('h14');press('s1');run(2);ok('h14 blockiert',X.S().block===1);t=tripT(20);ok('h14 löst aus',t<13);J('h14',1);press('s1');run(1);ok('h14 dann falsch herum',X.S().run&&X.S().pos<50);
+J('h15');press('s1');run(4);ok('h15 nur ein Stück',!X.S().run&&X.S().pos>25&&X.S().pos<70,X.S().pos.toFixed(0));press('s3');run(1);ok('h15 Zu gesperrt',!X.S().run);J('h15');near('h15 MAX',peakV('B1:12','A1:I0.3','s1',4),24,.03);
+J('h16');press('s1');run(9);ok('h16 Anschlag',X.S().block===1);press('s0');run(1);ok('h16 Stopp hilft nicht',X.S().k1===1);J('h16',1);press('s1');run(9);ok('h16 nur Endschalter: Anschlag, Stopp hilft',X.S().block===1);press('s0');run(1);ok('h16 K1 ab',!X.S().k1);
+J('w13');press('s1');run(40);ok('w13 läuft über',X.S().over===1);press('s0');run(2.5);ok('w13 Stopp: steht, Rot',!X.S().run&&X.S().p2>20);near('w13 8 mA',I('B1:-','A1:AI0')*1e3,8,.02);near('w13 400 V',E('M1:U1','M1:V1'),400,.02);
+J('w14');press('s1');run(2);ok('w14 Stern läuft',X.S().run);run(3);ok('w14 kein Dreieck',!X.S().k3);J('w14',1);press('s1');run(5);ok('w14 dann rau',X.S().asym===1);
+J('w15');let st=0,mxI=0;red=0;X.S().s1=1;for(let i=0;i<70;i++){X.tick(.1);if(i>3)X.S().s1=0;if(i<28)st+=X.S().run;mxI=Math.max(mxI,I('Q0:2','Q1:1'));red=Math.max(red,X.S().p2)}ok('w15 erst still, dann Schlag, dann aus',!st&&mxI>40&&!X.S().run&&red>20&&X.S().p2<5,mxI.toFixed(0)+' A');
+J('w16');X.S().s1=1;mxI=0;for(let i=0;i<28;i++){X.tick(.1);if(i>3)X.S().s1=0;mxI=Math.max(mxI,I('Q0:2','Q1:1'),I('Q0:4','Q1:3')-.01,I('K1:6','M1:W1'))}ok('w16 Stille',!X.S().hum&&!X.S().run,mxI.toFixed(2)+' A');run(2);ok('w16 brummt',X.S().hum===1&&!X.S().run);t=tripT(25);ok('w16 löst aus',t<20,t);for(const i of [0,1]){J('w16',i);press('s1');run(1);ok('w16 einzeln Brummen im Stern '+i,X.S().hum===1)}
 // 4 Gesetze: zweiter Rechenweg in SI, wo möglich durch numerische Integration
 const c0=299792458,mu=4e-7*Math.PI,ep=1/(mu*c0*c0),int=(f,a,b,n=20000)=>{let s=0,h=(b-a)/n;for(let i=0;i<n;i++)s+=f(a+(i+.5)*h)*h;return s};
 const ode=(f,t,n=20000)=>{let y=0,h=t/n;for(let i=0;i<n;i++){const k=f(y),q=f(y+h*k/2);y+=h*q}return y};

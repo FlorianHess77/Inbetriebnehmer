@@ -63,9 +63,10 @@ let PL,NODES,NI,N;
 function usePlant(id){PL=PLANTS[id];({DEV,WIRES}=PL);NODES=[];for(const k in DEV)for(const t of [...(DEV[k].t||[]),...(DEV[k].b||[])])NODES.push(k+':'+t);
  NODES.push('M1:*');NI=Object.fromEntries(NODES.map((n,i)=>[n,i]));N=NODES.length;Vac=Vdc=null}
 
-// Fehler: t = Ziel (Bauteil oder Ader 'a|b'), k = Art
-const fresh=()=>({q0:1,q1:1,f1:1,f2:1,k1:0,s0:0,s1:0,s2:0,heat:0,k2:0,s3:0,pos:0,fork:0,go:0,plc:{on:0,I:Array(PL.nI).fill(0),Q:Array(PL.nQ).fill(0),M:0,M2:0,tf:0},psu:0,run:0,hum:0,n:0,asym:0,dir:0,on:0,im:[0,0,0],box:0,wait:0,lift:0,count:0,okRun:0,t:0,fault:null,...PL.init?.()});
-const F=(t,k)=>S.fault&&S.fault.t===t&&(!k||S.fault.k===k);
+// Fehler: t = Ziel (Bauteil oder Ader 'a|b'), k = Art. S.fault ist ein Fehler, eine Liste (Meister) oder null.
+// 'vib' ist ein Wackelkontakt: Die Ader öffnet erst, wenn der Motor eine Weile läuft, und hat im Stillstand wieder Kontakt.
+const fresh=()=>({q0:1,q1:1,f1:1,f2:1,k1:0,s0:0,s1:0,s2:0,heat:0,k2:0,s3:0,pos:0,fork:0,go:0,plc:{on:0,I:Array(PL.nI).fill(0),Q:Array(PL.nQ).fill(0),M:0,M2:0,tf:0},psu:0,run:0,hum:0,n:0,asym:0,dir:0,on:0,im:[0,0,0],box:0,wait:0,lift:0,count:0,okRun:0,t:0,vib:0,fault:null,...PL.init?.()});
+const faults=()=>S.fault?[].concat(S.fault):[],F=(t,k)=>S.fault?faults().some(f=>f.t===t&&(!k||f.k===k)):false;
 let S,Vac,Vdc;usePlant('band');S=fresh();
 
 // ---- Motor ----
@@ -88,9 +89,10 @@ function runMotor(dt,held){
 
 function branches(ac){
  const L=[],R=(a,b,r,x=0)=>{const d=r*r+x*x;L.push([a,b,r/d,-x/d])};
- for(const w of WIRES){const k=w.a+'|'+w.b,f=S.fault,sw=f&&f.k==='swap',hit=f&&f.t===k&&!sw;
+ const fs=faults(),x=fs.find(f=>f.k==='swap');
+ for(const w of WIRES){const k=w.a+'|'+w.b,hit=fs.find(f=>f.t===k&&f.k!=='swap'&&(f.k!=='vib'||S.vib>1.5));
   // swap: zwei Adern sind am falschen Ende angeklemmt
-  w.e=sw&&k===f.t?f.alt.split('|')[1]:sw&&k===f.alt?f.t.split('|')[1]:w.b;w.R=hit?(f.k==='loose'?80:1e12):.02;R(w.a,w.e,w.R)}
+  w.e=x&&k===x.t?x.alt.split('|')[1]:x&&k===x.alt?x.t.split('|')[1]:w.b;w.R=hit?(hit.k==='loose'?80:1e12):.02;R(w.a,w.e,w.R)}
  const sw=(d,a,b,on)=>on&&R(d+':'+a,d+':'+b,.01);
  for(const [a,b] of [['1','2'],['3','4'],['5','6']]){
   sw('Q0',a,b,S.q0);sw('Q1',a,b,S.q1)}
@@ -165,6 +167,6 @@ function tick(dt){
  else if(P.on)PL.plc(P,dt);
  else{P.M=P.M2=0;P.Q=P.Q.map(()=>0);P.tf=P.T=0}
  S.p1=Math.max(0,uDC('P1:1','P1:2'))*(F('P1')?0:1);S.p2=Math.max(0,uDC('P2:1','P2:2'));
- PL.mech(dt);
+ PL.mech(dt);S.vib=S.run?S.vib+dt:0;
  return ev;
 }
