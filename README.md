@@ -4,6 +4,7 @@ Lernspiel zur Elektrotechnik für Handy und Computer. Eine Anlage streikt, und d
 
 - **Anlagen:** Förderband, Hubtor (Wendeschütze, Motorbremse, Endschalter) und Pumpstation (Stern-Dreieck-Anlauf, Füllstand 4–20 mA). Jede hat einen eigenen Schrankaufbau.
 - **Aufträge:** 52 Störungen in vier Stufen (in der Stufe „Meister“ stecken immer zwei Fehler gleichzeitig), zufällige Störungen und ein geführter Rundgang. Die Messwerte werden aus der Schaltung berechnet.
+- **Bauen:** Schaltungen selbst verdrahten, von der Klingel über die Selbsthaltung bis zur Wendeschaltung. Einschalten, automatisch prüfen lassen, ins Innere der Geräte schauen und versteckte Fehler suchen. Dazu drei freie Aufbauten.
 - **SPS:** fünf Programmieraufgaben mit automatischer Prüfung.
 - **Gesetze:** 44 Themen mit Schiebereglern, Kurven und Rechenaufgaben.
 
@@ -43,3 +44,5 @@ Das Spiel ist zum Üben gedacht und ersetzt keine Ausbildung an echten Anlagen.
 Vor jedem Hochladen: `node tests/version.js` schreibt die Prüfsummen in `index.html` und `sw.js`. So laden Handys eine neue Version nur vollständig, nie gemischt mit der alten.
 
 Physik prüfen: `node tests/physik.js` rechnet Knotensummen, Leistungsbilanz, Handrechnungen, die Messwerte der Aufträge und alle Gesetze auf einem zweiten Weg nach.
+
+Baukasten prüfen: `node tests/bau.js` baut jede Aufgabe nach Plan, lässt jede Ader einmal weg und testet Kurzschlüsse und falsche Anschlüsse.

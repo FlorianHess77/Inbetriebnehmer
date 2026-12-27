@@ -55,10 +55,10 @@ function setPlant(id){usePlant(id);layout();if($('scene')._p===id)return;$('scen
  $('jump').innerHTML='<option value="">Gehe zu …</option>'+Object.keys(DEV).map(k=>`<option value="${k}">-${k} ${DEV[k].n}</option>`).join('')}
 let last=0,acc=0,bx=0;
 function frame(ts){const dt=Math.min(.2,(ts-last)/1e3||0);last=ts;acc+=dt;if(area!=='lab'&&acc>=.1){step(acc);acc=0}
- if(S.run&&area!=='lab'&&!PL.paint){bx+=dt*92;$('belt').setAttribute('stroke-dashoffset',-bx);$('fan').setAttribute('transform',`rotate(${bx*3} 135 133)`)}
+ if(S.run&&area!=='lab'&&area!=='bau'&&!PL.paint){bx+=dt*92;$('belt').setAttribute('stroke-dashoffset',-bx);$('fan').setAttribute('transform',`rotate(${bx*3} 135 133)`)}
  requestAnimationFrame(frame)}
 const lamp=(e,v,on,off)=>{const p=Math.min(1,v/24);e.setAttribute('fill',p>.05?on:off);e.setAttribute('opacity',p>.05?.35+.65*p*p:1);e.setAttribute('stroke',on);e.setAttribute('stroke-opacity',.38);e.setAttribute('stroke-width',p>.05?12*p*p:0)};
-function step(dt){for(const e of tick(dt))snd({clack:140,fuse:900,trip:70}[e],.09);paint();if(area==='prog'){progLive();return}readMeter();renderHot();coach();
+function step(dt){if(area==='bau'){BAU.step(dt);return}for(const e of tick(dt))snd({clack:140,fuse:900,trip:70}[e],.09);paint();if(area==='prog'){progLive();return}readMeter();renderHot();coach();
  if(repaired&&!closed&&!told&&S.okRun>=3){told=1;$('msg').textContent='Probelauf sauber. Du kannst den Auftrag abschließen.';panel('order')}}
 function paint(){
  if(PL.paint)PL.paint();else{$('box').setAttribute('transform',`translate(${S.box*4.78} ${S.lift?-S.lift*90:0})`);$('box').setAttribute('opacity',S.lift?Math.max(0,1-S.lift):1);
@@ -196,7 +196,7 @@ function finish(){const m=$('msg');if(!job.f){m.textContent='Der Rundgang hat ke
  closed=1;const st=score>=90?3:score>=60?2:1;panel('order');sv.jobs[job.id]=Math.max(sv.jobs[job.id]||0,score);save();
  m.textContent='';$('hints').innerHTML=`<p><b>${score} von 100 Punkten ${'★'.repeat(st)}${'☆'.repeat(3-st)}</b></p><p>${job.ex}</p>${logPen.length?`<p>${logPen.join('<br>')}</p>`:''}<button data-law="${job.law}">Das Gesetz dahinter</button>`;
  $('done').textContent='Nächster Auftrag';$('hint').disabled=true;jobList();snd(660,.25)}
-function save(){store.set({...store.get(),...sv});const p=Object.values(sv.jobs).reduce((a,b)=>a+b,0)+Object.keys(sv.laws).length*20+Object.keys(sv.pdone).length*50;$('rank').textContent=`${p>=3000?'Inbetriebnehmer':p>=1900?'Meister':p>=900?'Geselle':'Azubi'}, ${p} Punkte`}
+function save(){store.set({...store.get(),...sv});const p=Object.values(sv.jobs).reduce((a,b)=>a+b,0)+Object.keys(sv.laws).length*20+Object.keys(sv.pdone).length*50+BAU.punkte(sv.bau);$('rank').textContent=`${p>=3000?'Inbetriebnehmer':p>=1900?'Meister':p>=900?'Geselle':'Azubi'}, ${p} Punkte`;$('rank2').textContent=$('rank').textContent}
 const noteUI=()=>{$('notes').innerHTML=notes.length?'<h3>Gemerkte Messwerte</h3>'+notes.map(n=>`<p><span>${n[0]}</span><b>${n[1]}</b></p>`).join(''):''};
 function jobList(){const o=j=>`<option value="${j.id}">${j.t}${sv.jobs[j.id]!=null?' ✓ '+sv.jobs[j.id]:''}</option>`;
  $('job').innerHTML=['Kennenlernen','Leicht','Mittel','Schwer','Meister: zwei Fehler, ein Tipp'].map((n,l)=>`<optgroup label="${n}">${JOBS.filter(j=>j.lv===l&&j.pl===job.pl).map(o).join('')}</optgroup>`).join('')+'<optgroup label="Ohne Vorwarnung"><option value="rnd">Zufällige Störung</option></optgroup>';$('job').value=job.id;$('plants').innerHTML=Object.keys(PLANTS).map(k=>`<button data-plant="${k}" class="${k===job.pl?'on':''}" aria-pressed="${k===job.pl}">${PLANTS[k].name}</button>`).join('')}
@@ -204,10 +204,10 @@ function load(id){let j=JOBS.find(x=>x.id===id);if(!j){const r=JOBS.filter(x=>x.
  swapEnd(false);hold=0;peakAt='';const c=j.pl===job.pl?S.count:0;job=j;probes=[null,null];setPlant(j.pl);S=fresh();S.count=c;Object.assign(S,j.s);S.fault=j.f?structuredClone(j.f):null;clamp=null;sel=null;loto=0;score=100;used=0;meas=new Set;repaired=closed=liveWarn=0;logPen=[];lead=0;notes=[];told=0;noteUI();cs=j.id==='tour'?(cs<0?-1:0):cs;for(const k in SC)delete SC[k];if(j.f)flow=0;
  for(let i=0;i<12;i++)tick(.05);S.okRun=0;
  $('say').textContent=j.say;$('hints').innerHTML=!j.f?`<button id="flow" class="${flow?'on':''}">Strom zeigen</button>`:'';$('msg').textContent='';$('lotomsg').textContent='';$('done').textContent='Auftrag abschließen';$('hint').disabled=!j.h.length;jobList();view();info();lotoUI();readMeter();panel(job.id==='tour'&&cs>=0?'meter':'order');coach()}
-document.addEventListener('keydown',e=>{const t=e.target.closest?.('.t');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickT(t.dataset.t)}});
+document.addEventListener('keydown',e=>{if(area==='bau')return;const t=e.target.closest?.('.t');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickT(t.dataset.t)}});
 const only=n=>{const w=WIRES.filter(w=>w.a===n||w.b===n);return w.length===1?w[0].i:null};
 const pickT=n=>{if(mode==='amp'){sel=n;if(only(n)!=null){clamp=clamp===only(n)?null:only(n);panel('meter')}else panel('info');info();meterUI();readMeter()}else{setLead(n);panel('meter')}};
-document.addEventListener('click',e=>{let hit=e.target;if(hit.closest('#svg')&&e.detail){const nt=mode==='amp'&&near(e.clientX,e.clientY,14),w=mode==='amp'?nt||nearWire(e.clientX,e.clientY):null;hit=w||(hit.closest('.t')||mode==='amp'?hit:near(e.clientX,e.clientY,phone.matches?18:9)||(hit.closest('[data-w]')?hit:phone.matches&&tab!=='cab'?nearWire(e.clientX,e.clientY)||hit:hit))}
+document.addEventListener('click',e=>{if(area==='bau')return;let hit=e.target;if(hit.closest('#svg')&&e.detail){const nt=mode==='amp'&&near(e.clientX,e.clientY,14),w=mode==='amp'?nt||nearWire(e.clientX,e.clientY):null;hit=w||(hit.closest('.t')||mode==='amp'?hit:near(e.clientX,e.clientY,phone.matches?18:9)||(hit.closest('[data-w]')?hit:phone.matches&&tab!=='cab'?nearWire(e.clientX,e.clientY)||hit:hit))}
  const q=s=>hit.closest(s);let x;
  if(x=q('[data-tab]')){tab=x.dataset.tab;view()}
  else if(q('#flow')){flow^=1;q('#flow').classList.toggle('on',!!flow);paint()}
@@ -271,8 +271,8 @@ function draw(){L.v.forEach((v,i)=>{$('b'+i).textContent=de(vals[i])+' '+v[6];$(
  const k=L.k||0,v=L.v[k],f=x=>L.o[0][3](...vals.map((y,i)=>i===k?x:y)),pt=[];for(let i=0;i<=80;i++){const x=v[2]+(v[3]-v[2])*i/80;pt.push([x,f(x)])}
  const cur=f(vals[k]),mx=Math.min(Math.max(...pt.map(p=>p[1])),Math.max(Math.abs(cur)*4,1e-12)),X=x=>50+350*(x-v[2])/(v[3]-v[2]),Y=y=>200-165*Math.min(1.1,Math.max(0,y/mx));
  $('plot').innerHTML=`<path d="M50 24V200H404" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="56" y="20" font-size="15" fill="currentColor">${ns(L.o[0][0])} in ${L.o[0][2]}</text><text x="404" y="226" text-anchor="end" font-size="15" fill="currentColor">${ns(v[0])}${v[6]?' in '+v[6]:''}</text><text x="50" y="226" font-size="14" fill="currentColor">${de(v[2])} bis ${de(v[3])}</text>`+(quiz?'<text x="225" y="115" text-anchor="middle" font-size="17" fill="currentColor">Kurve erscheint nach der Messung</text>':`<path d="M${pt.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('L')}" fill="none" stroke="var(--link)" stroke-width="4"/><circle cx="${X(vals[k])}" cy="${Y(cur)}" r="8" fill="var(--or)"/>`)}
-function go(m){if(area==='jobs')jobS=S;area=m;setPlant(m==='prog'?'band':job.pl);S=m==='prog'?progS||S:jobS;for(const k of ['jobs','prog','lab']){$(k).hidden=m!==k;$('nav-'+k).classList.toggle('on',m===k)}$('sceneBox').hidden=m==='lab';document.body.className='m-'+m;if(m==='prog'){loadProg(PT.id);$('pq1').textContent='Motorschutz auslösen'}if(m==='jobs')view();scrollTo(0,0)}
-$('nav-prog').onclick=()=>go('prog');$('lawsel').onchange=e=>law(e.target.value);for(const [i,s] of [['lp',-1],['ln',1]])$(i).onclick=()=>law(LAWS[(LAWS.indexOf(L)+s+LAWS.length)%LAWS.length].id);
+function go(m){if(area==='jobs')jobS=S;area=m;setPlant(m==='prog'?'band':job.pl);S=m==='prog'?progS||S:jobS;for(const k of ['jobs','bau','prog','lab']){$(k).hidden=m!==k;$('nav-'+k).classList.toggle('on',m===k)}$('sceneBox').hidden=m==='lab'||m==='bau';document.body.className='m-'+m;if(m==='bau')BAU.auf();if(m==='prog'){loadProg(PT.id);$('pq1').textContent='Motorschutz auslösen'}if(m==='jobs')view();scrollTo(0,0)}
+$('nav-bau').onclick=()=>go('bau');$('nav-prog').onclick=()=>go('prog');$('lawsel').onchange=e=>law(e.target.value);for(const [i,s] of [['lp',-1],['ln',1]])$(i).onclick=()=>law(LAWS[(LAWS.indexOf(L)+s+LAWS.length)%LAWS.length].id);
 $('nav-jobs').onclick=()=>go('jobs');$('nav-lab').onclick=()=>go('lab');
 // ---------- SPS programmieren: Netzwerke aus ODER-Zweigen mit UND-Kontakten ----------
 const VARS=[['I0.0','Stopp nicht gedrückt'],['I0.1','Start gedrückt'],['I0.2','Lichtstrahl frei'],['I0.3','Schütz angezogen'],['I0.4','Motorschutz ein'],['M0.0','Merker Betrieb'],['T1','Zeit 1 s abgelaufen'],['Q0.0','Bandmotor'],['Q0.1','Grüne Lampe'],['Q0.2','Rote Lampe']];
