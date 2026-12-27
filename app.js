@@ -83,13 +83,17 @@ function paint(){
 
 // ---------- Messgerät ----------
 const MODES=[['dc','V⎓'],['ac','V~'],['ohm','Ω'],['amp','A']];
+// MAX hält den höchsten Betrag seit dem Einschalten; neue Klemme, Ader oder Messart beginnt von vorn
+let hold=0,peak=0,peakAt='';
+const spitze=x=>{if(!hold)return x;const k=[mode,mode==='amp'?clamp:probes].join();if(k!==peakAt){peakAt=k;peak=0}if(Math.abs(x)>Math.abs(peak))peak=x;return peak};
 function readMeter(){let v='- - -',u=MODES.find(m=>m[0]===mode)[1];const [a,b]=probes;
- if(mode==='amp'){u='A';if(clamp!=null){const i=iW(WIRES[clamp]);v=i>5e-5&&i<.1?(u='mA',de(i*1e3,1)):de(i,2)}}
+ if(mode==='amp'){u='A';if(clamp!=null){const i=spitze(iW(WIRES[clamp]));v=i>5e-5&&i<.1?(u='mA',de(i*1e3,1)):de(i,2)}}
  else if(a&&b){if(mode==='ohm'){const r=ohm(a,b);if(r==='live'){v='Spannung!';if(!liveWarn&&!closed){liveWarn=1;pen(10,'Ω an Spannung gemessen');$('msg').textContent='Ω misst man nur spannungsfrei. Schalte vorher frei'+(!job.f?'.':' (−10).')}}else{liveWarn=0;v=r>2e7?'OL':r>=1e6?(u='MΩ',de(r/1e6,2)):r>=1e3?(u='kΩ',de(r/1e3,2)):de(r,r<100?1:0)}}
-  else{const x=mode==='dc'?uDC(a,b):uAC(a,b);v=de(Math.abs(x)<.005?0:x,Math.abs(x)<100?2:1)}}
+  else{const x=spitze(mode==='dc'?uDC(a,b):uAC(a,b));v=de(Math.abs(x)<.005?0:x,Math.abs(x)<100?2:1)}}
+ if(v==='- - -')peakAt='';$('mx').hidden=!hold||mode==='ohm';
  if(v!=='- - -')meas.add(mode+(mode==='amp'?clamp:probes.join()));
  $('lcd').textContent=v;$('lcd').classList.toggle('long',v.length>7);$('unit').textContent=u}
-function meterUI(){$('modes').innerHTML=MODES.map(m=>`<button data-m="${m[0]}" class="${m[0]===mode?'on':''}">${m[1]}</button>`).join('')+`<button id="note">Merken</button><button id="off" aria-label="${mode==='amp'?'Stromzange':'Messspitzen'} abnehmen" title="Abnehmen" ${(mode==='amp'?clamp==null:!probes[0]&&!probes[1])?'disabled':''}>×</button>`;
+function meterUI(){$('modes').innerHTML=MODES.map(m=>`<button data-m="${m[0]}" class="${m[0]===mode?'on':''}">${m[1]}</button>`).join('')+`<button id="max" class="${hold&&mode!=='ohm'?'on':''}" aria-pressed="${!!hold&&mode!=='ohm'}" title="Spitzenwert halten" ${mode==='ohm'?'disabled':''}>MAX</button><button id="note">Merken</button><button id="off" aria-label="${mode==='amp'?'Stromzange':'Messspitzen'} abnehmen" title="Abnehmen" ${(mode==='amp'?clamp==null:!probes[0]&&!probes[1])?'disabled':''}>×</button>`;
  $('pr').innerHTML='Rot<br>'+(probes[0]||'–');$('pb').innerHTML='Schwarz<br>'+(probes[1]||'–');$('pr').classList.toggle('act',!lead);$('pb').classList.toggle('act',!!lead);
  if(mode==='amp'){$('pr').innerHTML='Zange<br>'+(clamp!=null?WIRES[clamp].id:'–');$('pb').innerHTML='Ader<br>antippen'}
  if(job.id!=='tour'||cs<0)$('tip').textContent=tab==='plc'?'Grün heißt: Signal 1.':mode==='amp'?'Tippe eine Ader oder ihre Klemme an, um die Stromzange anzulegen, noch einmal, um sie abzunehmen.':'Tippe eine Klemme an, um die '+(lead?'schwarze':'rote')+' Messspitze zu setzen, noch einmal, um sie abzunehmen. Tippe Geräte oder Adern an, um sie zu bedienen oder zu reparieren.';
@@ -178,12 +182,12 @@ function fix(t){const m=$('msg');if(closed)return;
  if(loto<5){pen(30,'Arbeiten unter Spannung');m.textContent='Halt! Erst alle fünf Sicherheitsregeln, dann anfassen (−30).';panel('loto');snd(60,.4);return}
  if(!job.f){m.textContent='Hier ist nichts kaputt.';return}
  if(swapNow?.t===t)return; // zweiter Tipp während des Tauschs zählt nicht doppelt
- const wait=t.includes('|')?'Ader wird erneuert …':t.includes('#')?'Halterung wird ausgerichtet …':t==='F2'?'Sicherung wird gewechselt …':`-${t} wird getauscht …`;let say='',next=null;
+ const wait=t.includes('|')?'Ader wird erneuert …':t.includes('#')?'Halterung wird ausgerichtet …':t==='F2'?'Sicherung wird gewechselt …':`-${t} wird getauscht …`;let say='',next=null;const was=sel;
  const act=()=>{if(t==='F2'&&!S.f2){S.f2=1;say='Neue Sicherung eingesetzt. War das auch die Ursache?';S.okRun=0;return}
   const f=S.fault,al=f&&f.k==='align';
   if(f&&(al?t===f.t+'#align':t===f.t||t===f.alt)){if(!repaired&&meas.size<2)pen(15,'Ohne Messung repariert');S.fault=null;repaired=1;S.okRun=S.up=S.dn=0;say='Erledigt. Heb die Sicherung auf und mach einen Probelauf.';next='loto'}
   else{pen(15,'Unnötiger Tausch');say='Das Teil war in Ordnung (−15). Miss noch einmal nach.'}};
- showSwap(t,act,()=>{if(m.textContent===wait||!m.textContent)m.textContent=say;if(next&&document.querySelector('[data-s=info].cur'))panel(next)});
+ showSwap(t,act,()=>{if(m.textContent===wait||!m.textContent)m.textContent=say;if(next&&sel===was&&loto===5&&document.querySelector('[data-s=info].cur'))panel(next)});
  if(swapNow)m.textContent=wait}
 function finish(){const m=$('msg');if(!job.f){m.textContent='Der Rundgang hat kein Ende. Wähl oben einen Auftrag, wenn du bereit bist.';return}
  if(closed){if(job.id==='rnd'){load('rnd');return}const i=JOBS.indexOf(job);load(JOBS[(i+1)%JOBS.length].id);return}
@@ -196,7 +200,7 @@ const noteUI=()=>{$('notes').innerHTML=notes.length?'<h3>Gemerkte Messwerte</h3>
 function jobList(){const o=j=>`<option value="${j.id}">${j.t}${sv.jobs[j.id]!=null?' ✓ '+sv.jobs[j.id]:''}</option>`;
  $('job').innerHTML=['Kennenlernen','Leicht','Mittel','Schwer'].map((n,l)=>`<optgroup label="${n}">${JOBS.filter(j=>j.lv===l&&j.pl===job.pl).map(o).join('')}</optgroup>`).join('')+'<optgroup label="Ohne Vorwarnung"><option value="rnd">Zufällige Störung</option></optgroup>';$('job').value=job.id;$('plants').innerHTML=Object.keys(PLANTS).map(k=>`<button data-plant="${k}" class="${k===job.pl?'on':''}" aria-pressed="${k===job.pl}">${PLANTS[k].name}</button>`).join('')}
 function load(id){let j=JOBS.find(x=>x.id===id);if(!j){const r=JOBS.filter(x=>x.f&&x.pl===job.pl);j={...r[Math.floor(Math.random()*r.length)],id:'rnd',t:'Zufällige Störung',say:'„Die Anlage macht Ärger. Mehr weiß ich auch nicht.“'}}
- swapEnd(false);const c=j.pl===job.pl?S.count:0;job=j;probes=[null,null];setPlant(j.pl);S=fresh();S.count=c;S.fault=j.f?{...j.f}:null;clamp=null;sel=null;loto=0;score=100;used=0;meas=new Set;repaired=closed=liveWarn=0;logPen=[];lead=0;notes=[];told=0;noteUI();cs=j.id==='tour'?(cs<0?-1:0):cs;for(const k in SC)delete SC[k];if(j.f)flow=0;
+ swapEnd(false);hold=0;peakAt='';const c=j.pl===job.pl?S.count:0;job=j;probes=[null,null];setPlant(j.pl);S=fresh();S.count=c;S.fault=j.f?{...j.f}:null;clamp=null;sel=null;loto=0;score=100;used=0;meas=new Set;repaired=closed=liveWarn=0;logPen=[];lead=0;notes=[];told=0;noteUI();cs=j.id==='tour'?(cs<0?-1:0):cs;for(const k in SC)delete SC[k];if(j.f)flow=0;
  for(let i=0;i<12;i++)tick(.05);S.okRun=0;
  $('say').textContent=j.say;$('hints').innerHTML=!j.f?`<button id="flow" class="${flow?'on':''}">Strom zeigen</button>`:'';$('msg').textContent='';$('lotomsg').textContent='';$('done').textContent='Auftrag abschließen';$('hint').disabled=!j.h.length;jobList();view();info();lotoUI();readMeter();panel(job.id==='tour'&&cs>=0?'meter':'order');coach()}
 document.addEventListener('keydown',e=>{const t=e.target.closest?.('.t');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickT(t.dataset.t)}});
@@ -207,7 +211,8 @@ document.addEventListener('click',e=>{let hit=e.target;if(hit.closest('#svg')&&e
  if(x=q('[data-tab]')){tab=x.dataset.tab;view()}
  else if(q('#flow')){flow^=1;q('#flow').classList.toggle('on',!!flow);paint()}
  else if(x=q('#dock [data-p]')){const o=x.classList.contains('on')&&!document.querySelector('aside.min');panel(x.dataset.p);if(o)document.querySelector('aside').classList.add('min');x.setAttribute('aria-expanded',!o);if(cShown>=0)marks()}
- else if(q('#note')){const v=$('lcd').textContent;if(/\d|OL/.test(v)){notes=[[mode==='amp'?wName(WIRES[clamp]):probes.join(' – '),v+(v==='OL'?'':' '+$('unit').textContent)],...notes].slice(0,8);noteUI();q('#note').textContent='Gemerkt'}}
+ else if(q('#note')){const v=$('lcd').textContent;if(/\d|OL/.test(v)){notes=[[mode==='amp'?wName(WIRES[clamp]):probes.join(' – '),v+(v==='OL'?'':' '+$('unit').textContent)+($('mx').hidden?'':' max')],...notes].slice(0,8);noteUI();q('#note').textContent='Gemerkt'}}
+ else if(q('#max')){hold^=1;peakAt='';meterUI();readMeter()}
  else if(q('#off')){if(mode==='amp')clamp=null;else{probes=[null,null];lead=0}solveAll();meterUI();readMeter()}
  else if(x=q('[data-plant]')){if(x.dataset.plant!==job.pl)load(JOBS.find(j=>j.pl===x.dataset.plant).id)}
  else if(q('#cskip')){cs=-1;coach();meterUI();panel('order')}

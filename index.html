@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=25170257aeed"></head><body class="m-jobs">
+<link rel="stylesheet" href="style.css?v=63246c65380f"></head><body class="m-jobs">
 <header><h1>Störungsdienst</h1><nav aria-label="Bereiche"><button id="nav-jobs">Aufträge</button><button id="nav-prog">SPS</button><button id="nav-lab">Gesetze</button></nav><p id="rank"></p><button id="inst" hidden>Installieren</button><button id="mute" aria-pressed="false">Ton an</button></header>
 <section class="scene" id="sceneBox"><div class="pic"><svg id="scene" viewBox="0 0 900 230" role="img" aria-label="Anlage mit Motor, Sensoren und Bedientafel"></svg><p id="stat" aria-live="polite"></p></div>
  <div class="ops"><button id="b-s1" class="g">Start</button><button id="b-s3" class="g" hidden>Zu</button><button id="b-s0" class="r">Stopp</button><button id="b-s2" class="e">Not-Halt</button></div></section>
@@ -22,7 +22,7 @@
   <div id="dock"><button data-p="order">Auftrag</button><button data-p="meter">Messen</button><button data-p="info">Gerät</button><button data-p="loto">Sicherheit</button></div>
   <section class="order" data-s="order"><div class="row" id="plants" role="group" aria-label="Anlage"></div><label for="job">Arbeitsauftrag</label><select id="job"></select><p id="say"></p><div id="hints"></div>
    <div class="row"><button id="hint">Tipp (−10)</button><button id="done" class="pri">Auftrag abschließen</button></div><div id="notes"></div></section>
-  <section class="meter" data-s="meter"><div class="mt"><div class="lcd"><b id="lcd">0,00</b><span id="unit">V⎓</span></div><button id="pr" class="lead"></button><button id="pb" class="lead"></button></div><div class="row" id="modes"></div></section>
+  <section class="meter" data-s="meter"><div class="mt"><div class="lcd"><i id="mx" hidden>MAX</i><b id="lcd">0,00</b><span id="unit">V⎓</span></div><button id="pr" class="lead"></button><button id="pb" class="lead"></button></div><div class="row" id="modes"></div></section>
   <section id="info" data-s="info"></section>
   <section class="loto" data-s="loto"><h2>Fünf Sicherheitsregeln</h2><div id="loto"></div><p id="lotomsg"></p></section>
  </aside></div></main>
@@ -31,7 +31,7 @@
   <p class="how">Kontakte in einer Zeile gelten zusammen (und). Tippe einen Kontakt an, um ihn mit NICHT umzukehren. Grün heißt: erfüllt. Dein Programm läuft sofort auf dem Band oben.</p></section><div id="rungs"></div></div></main>
 <main id="lab" hidden><div class="labs"><div class="pick"><select id="lawsel" aria-label="Gesetz wählen"></select><button id="lp" aria-label="Voriges Gesetz">‹</button><button id="ln" aria-label="Nächstes Gesetz">›</button></div><nav id="lawlist" aria-label="Gesetze"></nav><article id="law"></article></div></main>
 <p id="msg" role="status"></p>
-<script src="sim.js?v=717731da96c2"></script><script src="tor.js?v=58aec4854374"></script><script src="pumpe.js?v=93af0cba5a42"></script><script src="grafik.js?v=2e74394a6772"></script><script src="data.js?v=c2e13c8b59a1"></script><script src="app.js?v=11b3a779a797"></script><script src="install.js?v=272ee0095d6f"></script>
+<script src="sim.js?v=717731da96c2"></script><script src="tor.js?v=58aec4854374"></script><script src="pumpe.js?v=93af0cba5a42"></script><script src="grafik.js?v=2e74394a6772"></script><script src="data.js?v=c2e13c8b59a1"></script><script src="app.js?v=2af8942a3071"></script><script src="install.js?v=272ee0095d6f"></script>
 <script>/* Notnagel: Ist das Spiel nicht vollständig gestartet, Speicher leeren und einmal frisch laden */
 if(!window.spielBereit&&navigator.onLine&&location.protocol.startsWith('http'))(async()=>{try{if(sessionStorage.getItem('stoerdienst-neu'))return;sessionStorage.setItem('stoerdienst-neu','1');
 for(const n of await caches.keys())if(n.startsWith('stoerdienst-'))await caches.delete(n);const r=await navigator.serviceWorker.getRegistration();if(r)await r.unregister();location.reload()}catch{}})();else try{sessionStorage.removeItem('stoerdienst-neu')}catch{}</script></body></html>
