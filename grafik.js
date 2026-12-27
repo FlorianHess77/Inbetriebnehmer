@@ -99,3 +99,45 @@ function cab(){const {H,n}=PL.cab,fy=RY[n][0]-8,end=DUCT[n-1][0]+DUCT[n-1][1];
  for(const w of WIRES)s+=wg(w,route(w),1);
  for(const c in CP){const [x,y,t]=CP[c],[k,l]=c.split(':');s+=term(c,x,y,`<text x="${x}" y="${t==='t'?y+22:y-13}" text-anchor="middle" font-size="12.5" fill="${/^(K\d|A1)$/.test(k)?'#fff':'#141a20'}">${l}</text>`)}
  return s+'<g id="leads"></g></svg>'}
+
+// ---- Tausch zeigen: Schrauben lösen, altes Gerät raus, neues rein, festziehen ----
+// Rein fürs Auge: Die Reparatur selbst ist da schon verbucht. done() läuft am Ende genau einmal.
+let swapNow=null;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function swapEnd(say=true){const s=swapNow;if(!s)return;swapNow=null;s.timers.forEach(clearTimeout);s.undo.forEach(f=>f());s.top?.remove();if(say)s.done()}
+// t: 'K1', 'B1#align' oder 'K1:2|M1:U'. act() ändert den Zustand, erst danach gibt es das neue Gerät zu sehen.
+function showSwap(t,act,done){swapEnd();
+ if(calm.matches){act();done();return}
+ if(tab!=='cab'){tab='cab';view()}
+ const svg=$('svg'),wire=t.includes('|'),[k,al]=t.split('#'),s=swapNow={t,done,timers:[],undo:[],top:null},at=(ms,f)=>s.timers.push(setTimeout(f,ms));
+ const NS='http://www.w3.org/2000/svg',ends=[...svg.querySelectorAll('.t')].filter(e=>wire?t.split('|').includes(e.dataset.t):e.dataset.t.split(':')[0]===k);
+ const el=(h,o=s.top)=>{const g=document.createElementNS(NS,'g');g.innerHTML=h;o.append(g);return g};
+ const box=e=>{e.style.transformBox='fill-box';e.style.transformOrigin='center'};
+ const play=(e,f,ms,o={})=>e.animate(f,{duration:ms,easing:'ease-in-out',fill:'both',...o});
+ s.top=document.createElementNS(NS,'g');s.top.id='swap';s.top.setAttribute('pointer-events','none');svg.append(s.top);
+ const copy=e=>e.innerHTML.replace(/ (id|tabindex|role|aria-label)="[^"]*"/g,'');
+ // Schraubendreher springt über höchstens vier Klemmen, dabei drehen sich alle Schrauben
+ const drive=(from,ms,dir)=>{const n=Math.min(4,ends.length),p=[...Array(n)].map((_,i)=>CP[ends[Math.round(i*(ends.length-1)/Math.max(1,n-1))].dataset.t]);
+  at(from,()=>{snd(dir>0?210:170,.05);for(const e of ends){const c=e.querySelector('path');if(!c)continue;box(c);const a=play(c,[{transform:'rotate(0)'},{transform:`rotate(${dir*360}deg)`}],ms,{fill:'none'});s.undo.push(()=>a.cancel())}
+   p.forEach(([x,y,b],i)=>{const f=b==='b'?-1:1;const g=el(`<g transform="translate(${x} ${y}) scale(1 ${f})"><g><path d="M0 0L13 -34" stroke="#59646c" stroke-width="5" stroke-linecap="round"/><path d="M1 -3L13 -34" stroke="#e8edef" stroke-width="2" stroke-linecap="round"/><path d="M14 -37L32 -84" stroke="#0b1a2a" stroke-opacity=".35" stroke-width="20" stroke-linecap="round"/><path d="M14 -37L32 -84" stroke="#f26a1b" stroke-width="16" stroke-linecap="round"/><path class="gr" d="M12 -39L29 -84M18 -36L35 -82" stroke="#1d262d" stroke-width="2.5" stroke-linecap="round"/></g></g>`);
+    const q=ms/n;play(g,[{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.9},{opacity:0}],q,{delay:i*q});play(g.querySelector('.gr'),[{transform:'translate(-3px,-1px)'},{transform:'translate(3px,1px)'}],110,{iterations:Math.ceil(ms/110),direction:'alternate'});at(i*q+5,()=>i&&snd(dir>0?210:170,.05));at(from+ms+20,()=>g.remove())})})};
+ const flash=ms=>at(ms,()=>{const b=dev?.querySelector('.bd');if(!b)return;const r=b.cloneNode();r.removeAttribute('class');r.setAttribute('fill','none');r.setAttribute('stroke','#ffd21f');r.setAttribute('stroke-width',5);s.top.append(r);play(r,[{opacity:1},{opacity:0}],420,{easing:'ease-out'})});
+ const dev=svg.querySelector(`.dev[data-d="${CSS.escape(k)}"]`);
+ center(wire?ends[0]:dev);
+ const W=320; // Zeit zum Hinscrollen
+ if(wire){act();const w=WIRES.find(w=>w.a+'|'+w.b===t),g=svg.querySelector(`.wg[data-w="${w.i}"]`),ps=[...g.querySelectorAll('path:not(.wh)')];drive(W,450,-1);
+  at(W+450,()=>ps.forEach(p=>{const a=play(p,[{opacity:1},{opacity:0}],250);s.undo.push(()=>a.cancel())}));
+  at(W+750,()=>{const d=ps[0].getAttribute('d'),n=el(`<path d="${d}" fill="none" stroke="#ffd21f" stroke-width="7" stroke-opacity=".55"/><path d="${d}" fill="none" stroke="${COL[w.c]}" stroke-width="3.6"/>`);for(const p of n.children){const L=p.getTotalLength();p.style.strokeDasharray=L;play(p,[{strokeDashoffset:L},{strokeDashoffset:0}],650)}});
+  drive(W+1400,450,1);at(W+1900,()=>swapEnd());return}
+ if(al){act();const all=[dev,...ends];const b=dev.getBBox(),o=`${b.x+b.width/2}px ${b.y+b.height}px`;
+  at(W,()=>{snd(170,.05);for(const e of all){e.style.transformBox='view-box';e.style.transformOrigin=o;const a=play(e,[{transform:'rotate(0)'},{transform:'rotate(5deg)',offset:.25},{transform:'rotate(-3deg)',offset:.55},{transform:'rotate(1.5deg)',offset:.8},{transform:'rotate(0)'}],900);s.undo.push(()=>{a.cancel();e.style.transformBox=e.style.transformOrigin=''})}});
+  at(W+900,()=>snd(140,.09));flash(W+900);at(W+1350,()=>swapEnd());return}
+ // Gerät: Das Original bleibt unsichtbar an seinem Platz, bewegt werden zwei Kopien
+ const pic=()=>copy(dev)+ends.map(copy).join('');
+ const old=el(pic());act();paint();const neu=el(pic());box(old);box(neu);neu.style.opacity=0;old.style.opacity=0;
+ const hide=v=>[dev,...ends].forEach(e=>{e.style.opacity=v});s.undo.push(()=>hide(''));hide(0);old.style.opacity=1;
+ drive(W,500,-1);
+ at(W+520,()=>{snd(110,.07);play(old,[{transform:'none',opacity:1},{transform:'translate(0,-12px) scale(1.07)',opacity:1,offset:.35},{transform:'translate(70px,190px) rotate(16deg) scale(.95)',opacity:0}],620,{easing:'ease-in'})});
+ at(W+1180,()=>play(neu,[{transform:'translate(-60px,-170px) rotate(-10deg) scale(1.15)',opacity:0},{transform:'translate(0,-14px) scale(1.09)',opacity:1,offset:.6},{transform:'none',opacity:1}],620,{easing:'ease-out'}));
+ at(W+1760,()=>snd(140,.09));flash(W+1780);
+ drive(W+1820,500,1);at(W+2400,()=>swapEnd())}

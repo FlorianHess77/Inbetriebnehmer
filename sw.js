@@ -2,11 +2,11 @@
 // Die Prüfsummen schreibt "node tests/version.js" (vor jedem Hochladen ausführen).
 // Der Speicher gilt für die ganze Domain, darum nur Einträge mit eigenem Namen anfassen.
 const SUMS = {
- "index.html": "e3df7354ce9e",
+ "index.html": "70ba0459a21f",
  "style.css": "25170257aeed",
- "app.js": "5cd56a071ea5",
+ "app.js": "11b3a779a797",
  "data.js": "c2e13c8b59a1",
- "grafik.js": "705bdbbce617",
+ "grafik.js": "2e74394a6772",
  "install.js": "272ee0095d6f",
  "pumpe.js": "93af0cba5a42",
  "sim.js": "717731da96c2",
